@@ -15,7 +15,8 @@
         "bows": "Bows",
         "crossbows": "Crossbows",
         "unarmed": "Unarmed",
-        "natural": "Natural"
+        "natural": "Natural",
+        "spell": "Spell (Wild Surge)"
       }
     },
     "DedicatedHealing": {
@@ -66,6 +67,140 @@
       "Clear": "Clear",
       "ReplaceTitle": "Replace Buff",
       "ReplacePrompt": "Switch off <strong>{from}</strong> and apply <strong>{to}</strong>?"
+    },
+    "Surge": {
+      "QuickAction": "Wild Surge",
+      "NoSelection": "Select the caster's token first. The surge's d100 is posted to it.",
+      "DialogTitle": "Wild Surge",
+      "Caster": "Caster",
+      "Target": "Target",
+      "None": "None (target a token to set one)",
+      "PickTable": "Table",
+      "RoutingLabel": "Wild Surge results land on",
+      "RoutingHint": "Used only when rolling straight on the Wild Surge table. The four spell and counterspell tables route their own Wild Surge rolls.",
+      "Routing": {
+        "caster": "The caster (concentration, zones, items, scrolls, UMD)",
+        "fumble": "Bad on caster, good on target (dispel natural 1)",
+        "critical": "Good on caster, bad on target (dispel natural 20)"
+      },
+      "Draw": "Roll",
+      "DrawFlavor": "Wild Surge: {table}",
+      "ResultLabel": "Wild Surge",
+      "LandsOn": "Lands on {name}",
+      "NoTarget": "the target (none recorded)",
+      "Swap": "Swap",
+      "Swapped": "swapped",
+      "Unmapped": "(nothing on {total})",
+      "Table": {
+        "spellFumble": "Spell Fumble",
+        "spellCritical": "Spell Critical",
+        "counterspellFumble": "Counterspell Fumble",
+        "counterspellCritical": "Counterspell Critical",
+        "wildSurge": "Wild Surge"
+      },
+      "Polarity": {
+        "positive": "good",
+        "negative": "bad",
+        "neutral": "neutral"
+      },
+      "Luck": "Spend Luck: Reroll",
+      "Rerolled": "{from} → {to} (luck)",
+      "SpellCrit": {
+        "Button": "Spell Critical",
+        "Title": "Spell Critical",
+        "Prompt": "Spell criticals roll no critical effect dice. Take a Spell Critical wild surge instead of the critical damage, the damage alone, or both if you allow it.",
+        "Surge": "Wild Surge",
+        "Damage": "Critical Damage",
+        "Both": "Both",
+        "Weapon": "Weapon Critical Effect",
+        "NoCaster": "could not find the caster's token on this scene; the surge's d100 is posted to it."
+      },
+      "SpellLabel": "Triggering spell",
+      "SpellLevel": "Spell level",
+      "SpellCL": "Caster level",
+      "SpellDC": "Save DC",
+      "SpellHint": "Optional. Some results deal damage by spell level or use the spell's DC; leave blank if there was no spell.",
+      "NeedsSpell": "Not rolled: needs the triggering spell's {what}. Resolve it by hand.",
+      "Offer": "Roll Wild Surge",
+      "OfferNoCaster": "{name}'s token isn't on this scene; the surge's d100 is posted to it.",
+      "Choose": "Keep {total}: {name}",
+      "Chose": "{total} (chosen from {from})",
+      "Resolution": {
+        "addition": "In addition to the spell",
+        "instead": "Instead of the spell",
+        "Flip": "Flip",
+        "Banner": "Wild surge instead: this spell doesn't take effect."
+      }
+    },
+    "WildMagic": {
+      "Zone": "Wild magic zone",
+      "Title": "Wild magic: {sources}",
+      "Always": {
+        "addition": "Every spell surges, in addition to its effect.",
+        "instead": "Every spell surges instead of taking effect."
+      },
+      "Check": "Caster level check, DC {dc}, or a wild surge.",
+      "Passed": "Passed ({total}).",
+      "Failed": {
+        "addition": "Failed ({total}): a wild surge, in addition to the spell.",
+        "instead": "Failed ({total}): a wild surge instead of the spell."
+      },
+      "Behavior": {
+        "ModeCheck": "Caster level check",
+        "ModeAlways": "Every cast surges",
+        "FIELDS": {
+          "mode": {
+            "label": "Surges",
+            "hint": "A caster level check (DC 15 + spell level + the bonus below) to avoid a surge, or a surge on every spell and item activation inside."
+          },
+          "dcBonus": {
+            "label": "DC bonus",
+            "hint": "Added to the check's DC for a stronger zone."
+          },
+          "items": {
+            "label": "Magic items too",
+            "hint": "Wands, scrolls, staves, potions, and other magic item activations inside also check."
+          },
+          "resolution": {
+            "label": "The surge comes",
+            "hint": "In addition to the spell (it resolves as normal), or instead of it (its card is marked; the GM can flip it)."
+          }
+        }
+      },
+      "Section": {
+        "Title": "Wild Magic",
+        "Hint": "While this buff is active, spells its owner casts can surge.",
+        "Mode": "Surges",
+        "ModeNone": "Never",
+        "ModeCheck": "On a failed caster level check",
+        "ModeAlways": "On every spell",
+        "DCBonus": "DC bonus",
+        "DCBonusHint": "DC 15 + spell level + this.",
+        "Table": "Table",
+        "AttackOnly": "Attack spells only",
+        "AttackOnlyHint": "Only spells with an attack roll.",
+        "Choose": "Roll twice, choose one",
+        "ChooseHint": "Wild surges from wild magic zones and checks roll two d100s, and its owner picks which stands (Influence Wild Magic).",
+        "ChooseBadge": "Roll twice",
+        "Resolution": "The surge comes"
+      }
+    },
+    "Triggers": {
+      "UmdOffer": "Roll Wild Surge ({name}, UMD failed by 10)",
+      "ConcentrationOffer": "Concentration failed: Will save for {name}",
+      "ConcentrationTitle": "Failed Concentration",
+      "ConcentrationPrompt": "Level of the spell being cast? The Will save's DC is 10 + its level + how much the check failed by.",
+      "ConcentrationPost": "Post Will save",
+      "ConcentrationFlavor": "Will save: wild surge from failed concentration",
+      "WillFailedOffer": "Roll Wild Surge (save failed)",
+      "WillPassedOffer": "Cast anyway: Roll Wild Surge",
+      "ItemDestroyed": "Magic item destroyed: {item} ({holder}).",
+      "NoToken": "{name} has no token on this scene to roll for."
+    }
+  },
+  "TYPES": {
+    "RegionBehavior": {
+      "pf1-critical-effects.wildMagic": "Wild Magic"
     }
   }
 }

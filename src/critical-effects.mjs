@@ -59,6 +59,13 @@ import { registerHomebrewSetting, homebrewEnabled, registerBuffLookupSetting } f
 import { registerCritTrigger } from "./flow/crit-trigger.mjs";
 import { offerAttackButton, withdrawAttackButton } from "./flow/attack-offer.mjs";
 import { registerConfirmSettings, registerConfirmDeferral, rollConfirmation, deferConfirmation, deferralEnabled } from "./flow/confirm-deferral.mjs";
+import { registerSurgeCard } from "./wild/surge-card.mjs";
+import { registerSurgeFlow, registerSurgeQuickAction, promptSurgeDraw, recordSurge, startSurgeDraw, isSpellItem } from "./wild/surge-flow.mjs";
+import { expandSurge, recipientFor } from "./wild/surge-chain.mjs";
+import { registerWildMagic, registerWildMagicBehavior, wildMagicApi } from "./wild/wild-magic.mjs";
+import { registerWildMagicSection } from "./apps/wild-magic-section.mjs";
+import { registerSurgeOffer } from "./wild/surge-offer.mjs";
+import { registerSurgeTriggers } from "./wild/surge-triggers.mjs";
 
 export { MODULE_ID };
 
@@ -78,6 +85,8 @@ Hooks.once("init", () => {
    * card. So the block that emits those mounts has to have drawn first, which means its hook has to
    * be registered first. */
   registerCardMutation();
+  registerSurgeCard(); // a result renderer too, so before the buttons
+  registerWildMagic(); // draws the block its surge offer mounts in, so before the buttons too
   registerCardButtons();
   registerFumbleFlow();
   // After the fumble flow: its forced confirmation must exist before it can be deferred (§9.2).
@@ -96,6 +105,12 @@ Hooks.once("init", () => {
   registerOnUseSection();
   registerCritTrigger();
   registerExplosion();
+  registerSurgeFlow();
+  registerSurgeOffer();
+  registerSurgeTriggers();
+  registerWildMagicSection();
+  // A region behavior type has to exist before any scene's regions are read.
+  registerWildMagicBehavior();
 
   // Integration surface, published at init rather than with the rest of the API at ready.
   // `game.criticalEffects` does not exist until ready, and ready hooks run in module load
@@ -146,6 +161,7 @@ Hooks.once("ready", async () => {
     registerResolverQuickAction();
     registerLethalQuickAction();
     registerFumbleQuickAction();
+    registerSurgeQuickAction();
   }
 
   game.criticalEffects = {
@@ -222,6 +238,22 @@ Hooks.once("ready", async () => {
       // What the quick action does: pick a table and post a draw for the selected token (or one
       // passed in), with no attack card behind it.
       prompt: promptFumbleDraw,
+    },
+
+    // wild surges (WILD-SURGE.md): the quick action's prompt, recording a draw from a known first
+    // total, and the pure chain expander with its routing rule
+    surges: {
+      table: catalog.getSurgeTable,
+      entry: catalog.getSurgeEntry,
+      draw: catalog.drawSurge,
+      prompt: promptSurgeDraw,
+      start: startSurgeDraw,
+      // wild magic sources (zones and buffs) and what a cast among them calls for
+      wildMagic: wildMagicApi,
+      record: recordSurge,
+      isSpell: isSpellItem,
+      expand: expandSurge,
+      recipientFor,
     },
 
     // GM socket — generic primitives only (§0)

@@ -9,6 +9,8 @@
 import { updateButtons } from "../chat/card-buttons.mjs";
 import { inferAttackType } from "./fumble-flow.mjs";
 import { dropPendingConfirmation } from "./confirm-deferral.mjs";
+import { isSpellItem } from "../wild/surge-flow.mjs";
+import { spellCritButton } from "../wild/spell-crit.mjs";
 
 const TYPES = { crit: "resolve-crit", fumble: "resolve-fumble" };
 
@@ -26,11 +28,10 @@ function cardTargets(message) {
 
 function critDescriptor(message, attackIndex) {
   const targets = cardTargets(message);
-  const { action } = cardAction(message);
+  const { item, action } = cardAction(message);
   return {
     type: TYPES.crit,
-    label: "Critical Effect",
-    icon: "fa-solid fa-burst",
+    ...(isSpellItem(item) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" }),
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,

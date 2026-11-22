@@ -10,6 +10,31 @@
 ## [Unreleased]
 
 ### Added
+- **Wild surges, by hand.** A new **Wild Surge** quick action draws from the setting's five wild
+  surge tables for the selected caster. The caster's player rolls the d100, any follow-up rolls the
+  result calls for are rolled when it lands, and the whole surge posts as one card saying who each
+  result lands on, with a GM **Swap** button to send one to the other side. Results are prose only
+  for now.
+- **Surges instead of the spell, or in addition.** Every surge from a spell says which, from the
+  trigger (spell crits and fumbles: in addition; a failed concentration save or UMD check: instead),
+  the zone or buff's own setting, or the result itself ("the spell does not take effect"). A surge
+  instead of the spell marks the spell's card with a banner and dims its rows and buttons; the GM can
+  flip it.
+- **Wild magic zones and surge triggers.** A **Wild Magic** Scene Region behavior: spells and
+  magic item activations inside get a caster level check embedded on their card (or surge on every
+  cast), and a failure offers the GM **Roll Wild Surge**; the surge comes in addition to the spell.
+  Buffs can do the same for their owner (a **Wild Magic** section on the Advanced tab), and can let
+  the caster roll a wild magic surge twice and keep one (Influence Wild Magic). Roll requests also offer a surge on a Use Magic
+  Device check failed by 10, and on a failed concentration check (after its Will save); a destroyed
+  magic item whispers the GM an offer.
+- **Wild surge results that apply.** 22 surge results that are plain damage, conditions, or a save
+  now roll their damage and offer **Apply** and the save, aimed at whoever the result lands on (area
+  results apply to the selected tokens). Damage by spell level and "DC as the spell" use the
+  triggering spell; the Wild Surge quick action has optional spell level, caster level, and DC fields.
+- **Spell attacks surge.** A spell attack's fumble and critical now use the wild surge tables.
+  **Resolve Fumble** on a spell opens on **Spell (Wild Surge)**, and a spell's critical button,
+  now **Spell Critical**, offers **Wild Surge**, **Critical Damage**, or **Both**. The surge goes
+  on the attack card. A spell fumble surge can be rerolled with luck, like a weapon fumble.
 - **On Use for buff actions.** A new **On Use** section on a buff action's **Misc** tab says what
   the action does after it is used: ask for the buff's Dedicated Healing **Heal Check**, or roll a
   **Saving Throw** (Fortitude, Reflex, or Will; DC from a formula or the DC the buff was delivered

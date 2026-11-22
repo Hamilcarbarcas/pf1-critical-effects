@@ -254,6 +254,59 @@ export const FUMBLE_RECIPIENTS = ["fumbler", "defender"];
  */
 export const FUMBLE_BUFF_TARGETS = ["fumbler", "fumblingItem"];
 
+// --- wild surge tables (WILD-SURGE.md) ----------------------------------------
+
+/**
+ * The five d100 wild surge tables, in the order the WA article lists them. Unlike the fumble
+ * tables, rows keep the article's numbering: the card and the published page must agree on what
+ * "Wild Surge 56" is, so each pool entry states its range per table rather than a weight.
+ */
+export const SURGE_TABLES = ["spellFumble", "spellCritical", "counterspellFumble", "counterspellCritical", "wildSurge"];
+export const SURGE_ROWS = 100;
+
+/**
+ * A Wild Surge table entry's polarity, from the point of view of whoever it lands on. The crit and
+ * fumble tables route a Wild Surge draw by it (WILD-SURGE.md §3); `neutral` always goes to the caster.
+ */
+export const SURGE_POLARITIES = ["positive", "negative", "neutral"];
+
+/**
+ * How each crit/fumble table routes the Wild Surge draws its chain entries make:
+ *   fumble    negative results land on the caster, positive on the target
+ *   critical  positive results land on the caster, negative on the target
+ */
+export const SURGE_ROUTING = {
+  spellFumble: "fumble",
+  counterspellFumble: "fumble",
+  spellCritical: "critical",
+  counterspellCritical: "critical",
+};
+
+/** A chain step's table: a key from SURGE_TABLES, or `self` for the table the entry sits on. */
+export const SURGE_CHAIN_SELF = "self";
+
+/** A surge save's DC may be the triggering spell's, known only when the surge lands. */
+export const SURGE_SPELL_DC = "spell";
+
+/**
+ * Whether a surge comes instead of the spell that set it off, or in addition to it. A trigger has a
+ * default, a zone or wild magic buff its own setting, and an entry that says "the spell does not take
+ * effect" carries "instead" itself, which wins (WILD-SURGE.md §5.5).
+ */
+export const SURGE_RESOLUTIONS = ["addition", "instead"];
+
+/** Who a crit/fumble table entry's mechanics land on ("you" in its text). Wild Surge entries route by polarity. */
+export const SURGE_RECIPIENTS = ["caster", "target"];
+
+/**
+ * A surge's save: a fumble's `{ type, dc }`, except that `dc` may also be "spell", the triggering
+ * spell's DC (WILD-SURGE.md §5.3).
+ */
+export function validateSurgeSave(save, where) {
+  if (save?.dc === SURGE_SPELL_DC) return validateFumbleSave({ ...save, dc: 1 }, where);
+  return validateFumbleSave(save, where);
+}
+
 export const ANATOMIES = ["humanoid", "beast", "aberrant"];
 
 /**
@@ -1219,6 +1272,169 @@ export function validateFumbles(data) {
   }
 
   return { errors, warnings, tables, entries };
+}
+
+/**
+ * A chain: the extra draws an entry makes instead of being an effect (WILD-SURGE.md §2.3).
+ * `[{ table: "self" | <SURGE_TABLES key>, count }]`.
+ * @returns {string[]} problems
+ */
+export function validateSurgeChain(chain, where) {
+  if (chain == null) return [];
+  if (!Array.isArray(chain) || !chain.length) return [`${where}: \`chain\` must be a non-empty array`];
+  const problems = [];
+  for (const step of chain) {
+    if (!isPlainObject(step)) { problems.push(`${where}: a \`chain\` step is not an object`); continue; }
+    if (step.table !== SURGE_CHAIN_SELF && !SURGE_TABLES.includes(step.table)) {
+      problems.push(`${where}: chain step names unknown table "${step.table}"`);
+    }
+    if (!Number.isInteger(step.count) || step.count < 1) problems.push(`${where}: chain step \`count\` must be a positive integer`);
+  }
+  return problems;
+}
+
+/**
+ * Sub-roll picks (WILD-SURGE.md §2.4): `{ formula, label, faces? }`. With `faces`
+ * (`[{ range: [min, max], text }]`) the total is looked up and shown as its text; without, the
+ * total itself is shown.
+ * @returns {string[]} problems
+ */
+export function validateSurgePickDef(pick, where) {
+  if (!isPlainObject(pick)) return [`${where}: not an object`];
+  const problems = [];
+  if (!isNonEmptyString(pick.formula)) problems.push(`${where}: requires \`formula\``);
+  if (!isNonEmptyString(pick.label)) problems.push(`${where}: requires \`label\``);
+  if (pick.faces != null) {
+    if (!Array.isArray(pick.faces) || !pick.faces.length) problems.push(`${where}: \`faces\` must be a non-empty array`);
+    else {
+      for (const face of pick.faces) {
+        const [min, max] = face?.range ?? [];
+        if (!Number.isInteger(min) || !Number.isInteger(max) || max < min || !isNonEmptyString(face?.text)) {
+          problems.push(`${where}: a face needs an integer \`range\` and a \`text\``);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * Structural check of data/surges.json (WILD-SURGE.md).
+ *
+ * Same posture as `validateFumbles`: a bad mechanical field is a warning and is dropped, never a
+ * reason to lose the row the die has to land on. A bad chain or polarity is dropped the same way;
+ * the flow then shows the entry's prose, which already says what to roll.
+ *
+ * @returns {{ errors: string[], warnings: string[], tables: object, entries: object[], picks: object }}
+ */
+export function validateSurges(data) {
+  const errors = [];
+  const warnings = [];
+  const entries = [];
+  const tables = {};
+  const picks = {};
+
+  if (!isPlainObject(data)) return { errors: ["surges.json: root is not an object"], warnings, tables, entries, picks };
+  if (data.version !== 1) warnings.push(`surges.json: version is ${data.version}, expected 1`);
+  if (!Array.isArray(data.entries)) return { errors: ["surges.json: `entries` is not an array"], warnings, tables, entries, picks };
+  if (!isPlainObject(data.tables)) return { errors: ["surges.json: `tables` is not an object"], warnings, tables, entries, picks };
+
+  for (const [key, pick] of Object.entries(data.picks ?? {})) {
+    const problems = validateSurgePickDef(pick, `surges.json pick "${key}"`);
+    if (problems.length) warnings.push(...problems);
+    else picks[key] = pick;
+  }
+
+  const byId = new Map();
+  for (const [i, entry] of data.entries.entries()) {
+    const where = `surges.json entry #${i}${entry?.id ? ` (${entry.id})` : ""}`;
+    if (!isNonEmptyString(entry?.id) || !isNonEmptyString(entry?.name)) {
+      errors.push(`${where}: requires \`id\` and \`name\``);
+      continue;
+    }
+    if (byId.has(entry.id)) { errors.push(`surges.json: duplicate entry id "${entry.id}"`); continue; }
+
+    let usable = entry;
+    const mechanicalProblems = [
+      ...validateBuffs(entry.buffs, where),
+      ...validateConditions(entry.conditions, where),
+      ...validateDamage(entry.damage, where),
+      ...validateSurgeSave(entry.save, where),
+      ...validateOnFail(entry.onFail, where),
+    ];
+    if (mechanicalProblems.length) {
+      warnings.push(...mechanicalProblems);
+      usable = keepMechanics(entry);
+      if (validateSurgeSave(entry.save, where).length) usable.save = null;
+      if (entry.onFail != null) usable.onFail = isPlainObject(entry.onFail) ? keepMechanics(entry.onFail) : null;
+    }
+
+    const chainProblems = validateSurgeChain(entry.chain, where);
+    if (chainProblems.length) { warnings.push(...chainProblems); usable = { ...usable, chain: null }; }
+
+    if (entry.recipient != null && !SURGE_RECIPIENTS.includes(entry.recipient)) {
+      warnings.push(`${where}: \`recipient\` must be one of ${SURGE_RECIPIENTS.join(", ")}`);
+      usable = { ...usable, recipient: null };
+    }
+    if (entry.resolution != null && !SURGE_RESOLUTIONS.includes(entry.resolution)) {
+      warnings.push(`${where}: \`resolution\` must be one of ${SURGE_RESOLUTIONS.join(", ")}`);
+      usable = { ...usable, resolution: null };
+    }
+    if (entry.area != null && typeof entry.area !== "boolean") {
+      warnings.push(`${where}: \`area\` must be true or false`);
+      usable = { ...usable, area: false };
+    }
+
+    if (entry.polarity != null && !SURGE_POLARITIES.includes(entry.polarity)) {
+      warnings.push(`${where}: unknown polarity "${entry.polarity}"`);
+      usable = { ...usable, polarity: null };
+    }
+
+    const unknownPicks = (entry.pick ?? []).filter((key) => !(key in picks));
+    if (unknownPicks.length) {
+      warnings.push(`${where}: unknown pick(s) ${unknownPicks.join(", ")}`);
+      usable = { ...usable, pick: (entry.pick ?? []).filter((key) => key in picks) };
+    }
+
+    byId.set(usable.id, usable);
+    entries.push(usable);
+  }
+
+  for (const [key, rows] of Object.entries(data.tables)) {
+    if (key.startsWith("_")) continue;
+    if (!SURGE_TABLES.includes(key)) warnings.push(`surges.json: unknown table "${key}"`);
+    if (!Array.isArray(rows)) { errors.push(`surges.json: table "${key}" is not an array`); continue; }
+
+    const sorted = [...rows].sort((a, b) => (a.range?.[0] ?? 0) - (b.range?.[0] ?? 0));
+    let expected = 1;
+    let ok = true;
+    for (const row of sorted) {
+      const [min, max] = row?.range ?? [];
+      if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) {
+        errors.push(`surges.json: table "${key}" has a row with an invalid \`range\``);
+        ok = false;
+        continue;
+      }
+      const entry = byId.get(row.id);
+      if (!entry) {
+        errors.push(`surges.json: table "${key}" row ${min}-${max} references unknown entry "${row.id}"`);
+        ok = false;
+      } else if (key === "wildSurge" && !entry.polarity) {
+        // Not fatal: the card's swap button still lets the GM route it by hand.
+        warnings.push(`surges.json: wildSurge row ${min}-${max} (${row.id}) has no polarity`);
+      }
+      if (min !== expected) warnings.push(`surges.json: table "${key}" expected coverage to resume at ${expected}, found ${min}`);
+      expected = max + 1;
+    }
+    if (expected !== SURGE_ROWS + 1) warnings.push(`surges.json: table "${key}" covers 1-${expected - 1}, expected 1-${SURGE_ROWS}`);
+    if (ok) tables[key] = sorted;
+  }
+
+  for (const key of SURGE_TABLES) {
+    if (!(key in data.tables)) warnings.push(`surges.json: no "${key}" table`);
+  }
+
+  return { errors, warnings, tables, entries, picks };
 }
 
 /**

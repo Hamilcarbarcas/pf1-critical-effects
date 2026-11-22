@@ -9,13 +9,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateEffects, validateFumbles, validateLethal } from "../src/catalog/schema.mjs";
+import { validateEffects, validateFumbles, validateLethal, validateSurges } from "../src/catalog/schema.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", name), "utf8"));
 
 let failed = false;
-for (const [name, validate] of [["effects.json", validateEffects], ["fumbles.json", validateFumbles], ["lethal.json", validateLethal]]) {
+for (const [name, validate] of [["effects.json", validateEffects], ["fumbles.json", validateFumbles], ["lethal.json", validateLethal], ["surges.json", validateSurges]]) {
   const data = read(name);
   const result = validate(data);
   // `validateLethal` reports a flat `problems` list; the other two split errors from warnings.

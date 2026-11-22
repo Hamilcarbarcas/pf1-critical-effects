@@ -1,0 +1,66 @@
+{{!-- Critical Effects: Wild Magic (buff sheet → Advanced tab). WILD-SURGE.md §4.1. --}}
+<div class="ce-wm-section">
+  <h3 class="form-header ce-wm-header">
+    <i class="fa-solid fa-hurricane"></i>
+    {{localize "CRITICAL_EFFECTS.WildMagic.Section.Title"}}
+  </h3>
+
+  <div class="ce-wm-body">
+    <p class="notes">{{localize "CRITICAL_EFFECTS.WildMagic.Section.Hint"}}</p>
+
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.Mode"}}</label>
+      <div class="form-fields">
+        <select class="ce-wm-input" data-field="mode">
+          {{selectOptions modes selected=cfg.mode}}
+        </select>
+      </div>
+    </div>
+
+    {{#if active}}
+    {{#if isCheck}}
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.DCBonus"}}</label>
+      <div class="form-fields">
+        <input type="number" class="ce-wm-input" data-field="dcBonus" step="1" value="{{cfg.dcBonus}}" />
+      </div>
+      <p class="hint">{{localize "CRITICAL_EFFECTS.WildMagic.Section.DCBonusHint"}}</p>
+    </div>
+    {{/if}}
+
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.Resolution"}}</label>
+      <div class="form-fields">
+        <select class="ce-wm-input" data-field="resolution">
+          {{selectOptions resolutions selected=cfg.resolution}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.Table"}}</label>
+      <div class="form-fields">
+        <select class="ce-wm-input" data-field="table">
+          {{selectOptions tables selected=cfg.table}}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.AttackOnly"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" class="ce-wm-input" data-field="attackOnly" {{checked cfg.attackOnly}} />
+      </div>
+      <p class="hint">{{localize "CRITICAL_EFFECTS.WildMagic.Section.AttackOnlyHint"}}</p>
+    </div>
+    {{/if}}
+
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.WildMagic.Section.Choose"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" class="ce-wm-input" data-field="choose" {{checked cfg.choose}} />
+      </div>
+      <p class="hint">{{localize "CRITICAL_EFFECTS.WildMagic.Section.ChooseHint"}}</p>
+    </div>
+  </div>
+</div>

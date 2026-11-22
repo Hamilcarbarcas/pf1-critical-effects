@@ -54,6 +54,11 @@
       }
     ]
   },
+  "documentTypes": {
+    "RegionBehavior": {
+      "wildMagic": {}
+    }
+  },
   "esmodules": [
     "src/critical-effects.mjs"
   ],

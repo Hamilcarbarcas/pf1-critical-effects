@@ -389,6 +389,93 @@ game.criticalEffects.lethal.prompt();       // pick a damage type and draw
 **Bludgeoning currently has no lethal entries** — the content ships that way. A draw against an
 empty damage type says so rather than failing.
 
+### Wild surges
+
+The setting's *Wild Surge* rules use five d100 tables: Spell Fumble, Spell Critical, Counterspell
+Fumble, Counterspell Critical, and Wild Surge.
+
+**Spell attacks** use them in place of the weapon tables. A spell, a spell-like ability, or a
+scroll, wand, or staff casting one counts as a spell attack.
+
+- **Fumble:** **Resolve Fumble** opens on **Spell (Wild Surge)** instead of a weapon table. The
+  caster's player rolls the d100, and the result goes on the attack card.
+- **Critical:** the button reads **Spell Critical**. It asks for **Wild Surge** (instead of the
+  critical damage), **Critical Damage**, or **Both**. **Weapon Critical Effect** opens the usual
+  critical resolution for the odd spell that should use it.
+
+**Everything else** (concentration, dispels, wild magic zones, broken items, scrolls, UMD) uses the
+**Wild Surge** quick action in pf1-roll-requests:
+
+1. **Select the caster's token**, and target the creature the spell was aimed at, if there is one.
+2. Pick the table. For the Wild Surge table, also pick who its results land on: the caster
+   (concentration, wild magic zones, broken items, scrolls, UMD), or by polarity for a dispel's
+   natural 1 or natural 20.
+3. The caster's player rolls the d100, and the surge posts as a card of its own.
+
+Either way, any further rolls the result calls for ("roll twice on the Wild Surge table", a damage
+type, a hydra's heads) are rolled when it lands, and the whole surge shows as one result.
+
+Every Wild Surge table result is good, bad, or neutral for whoever it lands on. The spell and
+counterspell tables send those results to the caster or the target by it: a fumble's bad results
+hit the caster, a critical's hit the target. Neutral results always land on the caster. The card
+says who each result lands on, and the GM gets a **Swap** button on each one for when the call is
+wrong for the situation.
+
+**Luck:** on a Spell Fumble or Counterspell Fumble surge, the caster's player gets **Spend Luck:
+Reroll**, as with a weapon fumble. It rerolls the whole surge, and the new result has to be taken.
+
+**Mechanics:** results that are plain damage, conditions, or a save (22 of them, such as Backlash,
+Violent Collapse, Arcane Flash, Potted Plant, and Flatulence) roll their damage when they land and
+get the usual damage rows, **Apply** button, and save, aimed at whoever the result lands on. Damage
+"per spell level" and "DC as the spell" use the triggering spell: a spell attack supplies it, and
+the quick action has optional **Spell level**, **Caster level**, and **Save DC** fields. If a result
+needs one that was left blank, it says so and stays prose. A result that hits everyone in an area
+applies to the **selected** tokens instead, with its save DC printed. **Swap** takes a result's
+buttons and save with it. Everything else is prose for now.
+
+**Wild magic zones:** add a **Wild Magic** behavior to a Scene Region (a whole plane is a region
+over the whole scene). Set it to **Caster level check** (DC 15 + spell level + a DC bonus) or
+**Every cast surges**, and whether magic item activations count too. When someone casts a spell or
+spell-like ability inside, or activates a wand, scroll, staff, or other magic item there, the
+action's card gets a wild magic box. A check zone embeds the caster level check for the caster's
+player (NPCs roll automatically); a failed check, or an every-cast zone, gives the GM **Roll Wild
+Surge**, which records the surge on that card. By default the surge comes in addition to the
+spell; a zone can be set to **instead** (below).
+
+**Buffs that make spells surge:** a buff's **Advanced** tab has a **Wild Magic** section with the
+same choice (every spell, or a failed check), which table to roll on, and **Attack spells only**.
+While the buff is active, its owner's spells are treated as if cast in a zone. That covers results
+like "every spell you cast for 1 minute surges" and "your next attack spells roll on Spell
+Critical". Its **Roll twice, choose one** box is Influence Wild Magic: a surge from a wild magic
+zone or check rolls a second d100, and the caster's player picks which result stands.
+
+**Instead of the spell, or in addition:** every surge that comes from a spell says which, on its
+result. Spell crits and fumbles and pressing through a failed concentration are **in addition**; a
+failed concentration save and a UMD check failed by 10 are **instead**. Zones and wild magic buffs
+have their own **The surge comes** setting (in addition by default). A result that says "the spell
+does not take effect" (the three magic item results on Spell Critical) is always instead. When a
+surge recorded on a spell's card is instead, the card gets a banner and its own rows and buttons are
+dimmed, though they still work. The GM's **Flip** button on the result switches it either way.
+
+**Other triggers,** each offering **Roll Wild Surge** to the GM, never rolling it:
+
+- A **Use Magic Device** roll request with a DC, failed by 10 or more.
+- A **concentration** roll request with a DC, failed: the GM gets a button that asks the spell's
+  level and posts the Will save (DC 10 + spell level + how much the check failed by). A failed save
+  offers the surge; a passed one offers **Cast anyway** (the spell and a surge).
+- A **magic item destroyed** (its hit points reach 0): the GM gets a whispered card naming it.
+
+Checks rolled straight from the character sheet carry no DC, so they can't drive these; ask for them
+through roll requests. Dispel checks and counterspells aren't automated yet (nothing rolls a dispel
+check today); use the quick action.
+
+```js
+game.criticalEffects.surges.prompt();               // what the quick action does
+game.criticalEffects.surges.table("wildSurge");     // the rows
+game.criticalEffects.surges.draw("wildSurge", 56);  // what a 56 means
+game.criticalEffects.surges.isSpell(item);          // whether its attacks surge
+```
+
 ### Mechanics on an effect
 
 An effect can carry mechanics through **three independent channels**, and any may be absent:

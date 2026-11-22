@@ -22,6 +22,7 @@ import {
   validateFumbles,
   validateAnatomy,
   validateLethal,
+  validateSurges,
   ANATOMIES,
   ALL_CONDITION_IDS,
   DAMAGE_TYPES,
@@ -44,6 +45,9 @@ let anatomy = null;
 
 /** Lethal flavour entries (§7.4) — no severity, no location, no outcomes. */
 let lethal = { entries: [], byId: new Map() };
+
+/** Wild surge tables (WILD-SURGE.md): five d100 tables plus the sub-roll definitions. */
+let surges = { entries: [], byId: new Map(), tables: {}, picks: {} };
 
 let loaded = false;
 
@@ -91,6 +95,15 @@ export async function loadCatalogs() {
     lethal = { entries, byId: new Map(entries.map((e) => [e.id, e])) };
   } catch (err) {
     problems.push(`lethal.json failed to load: ${err.message}`);
+  }
+
+  try {
+    const raw = await loadJson("surges.json");
+    const { errors, warnings, tables, entries, picks } = validateSurges(raw);
+    problems.push(...errors, ...warnings);
+    surges = { entries, byId: new Map(entries.map((e) => [e.id, e])), tables, picks };
+  } catch (err) {
+    problems.push(`surges.json failed to load: ${err.message}`);
   }
 
   loaded = true;
@@ -310,6 +323,28 @@ export function fumbleResultTable(tableKey) {
     min,
     label: getFumbleEntry(id)?.name ?? id,
   }));
+}
+
+// --- wild surges (WILD-SURGE.md) ---------------------------------------------
+
+export const getSurgeEntry = (id) => surges.byId.get(id) ?? null;
+export const getSurgeTable = (key) => surges.tables[key] ?? null;
+export const surgeTableKeys = () => Object.keys(surges.tables);
+export const getSurgePick = (key) => surges.picks[key] ?? null;
+
+/** Resolve a d100 total against a surge table. */
+export function drawSurge(tableKey, total) {
+  const rows = surges.tables[tableKey];
+  if (!rows) return null;
+  const row = rows.find(({ range: [min, max] }) => total >= min && total <= max);
+  return row ? getSurgeEntry(row.id) : null;
+}
+
+/** A surge table shaped for pf1-roll-requests' `resultTable` (thresholds), as `fumbleResultTable`. */
+export function surgeResultTable(tableKey) {
+  const rows = surges.tables[tableKey];
+  if (!rows) return null;
+  return rows.map(({ range: [min], id }) => ({ min, label: getSurgeEntry(id)?.name ?? id }));
 }
 
 // --- lint ------------------------------------------------------------------

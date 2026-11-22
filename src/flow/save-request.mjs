@@ -34,7 +34,15 @@ export const SAVE_SLOT = "ce-crit-save";
 export const FUMBLE_SAVE_SLOT = "ce-fumble-save";
 
 /** The save slot for a result block, by its scope class. */
-export const saveSlotFor = (scope) => (String(scope ?? "").includes("fumble") ? FUMBLE_SAVE_SLOT : SAVE_SLOT);
+export const saveSlotFor = (scope) => {
+  const name = String(scope ?? "");
+  // A wild surge card can carry several results, each with its own save: the scope is the slot.
+  if (name.startsWith(SURGE_SCOPE_PREFIX)) return name;
+  return name.includes("fumble") ? FUMBLE_SAVE_SLOT : SAVE_SLOT;
+};
+
+/** The class prefix of one wild surge result's scope (wild/surge-card.mjs `nodeScope`). */
+export const SURGE_SCOPE_PREFIX = "ce-surge-n-";
 
 /** Whether the installed pf1-roll-requests is new enough to embed. */
 export const embedAvailable = () => typeof game.pf1RollRequests?.embed === "function";

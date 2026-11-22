@@ -19,6 +19,9 @@
  * After step 5, the fumbler's owner may spend a luck point to reroll the draw (step 6), and must
  * take the new result. The offer lasts until anything on the result has been used.
  *
+ * A spell's fumble leaves at step 3: picking Spell in the dialog (pre-selected for a spell) posts a
+ * Spell Fumble wild surge instead, which wild/surge-flow.mjs records onto the same card.
+ *
  * One fumble per attack card: a second natural 1 in the same full attack is ignored. An attack made
  * BY a fumble (Ally Struck, Wrong Target) cannot fumble at all (fumble-special.mjs).
  *
@@ -40,8 +43,13 @@ import { showDice } from "../resolve/dice.mjs";
 import { displayName } from "../integrations/token-randomizer.mjs";
 import { onAttackCard } from "../integrations/sequential-attacks.mjs";
 import { isDeferred } from "./confirm-deferral.mjs";
+import { canOfferLuck, partyActor, spendOneLuck } from "./luck.mjs";
+import { isSpellItem, spellContext, startSurgeDraw, surgeTarget } from "../wild/surge-flow.mjs";
 
 const BUTTON_TYPE = "resolve-fumble";
+
+/** The fumble dialog's seventh choice: no fumble die, a Spell Fumble wild surge instead. */
+export const SPELL_CHOICE = "spell";
 const LUCK_TYPE = "fumble-luck-reroll";
 
 /** Set on the result card by a player's luck reroll, for the GM to pick up (step 6). */
@@ -118,15 +126,19 @@ export function standardConfirmFormula(attackRoll) {
  * with this choice highlighted, so a wrong guess costs one click. That is why nothing here strains
  * to be clever.
  *
- * `thrown` is exact: PF1 gives a thrown attack its own action type (`twak`). A launched attack
- * (`rwak`) is `crossbows` when the weapon is in that group and `bows` otherwise, so a sling reads
- * as a bow. A ranged spell attack has no table of its own yet and keeps the old `thrown` reading.
+ * `spell` is exact: a spell (an SLA included) or a scroll, wand or staff casting one draws on the
+ * Spell Fumble wild surge table instead (WILD-SURGE.md §4), which the dialog offers as a seventh
+ * choice. `thrown` is exact too: PF1 gives a thrown attack its own action type (`twak`). A launched
+ * attack (`rwak`) is `crossbows` when the weapon is in that group and `bows` otherwise, so a sling
+ * reads as a bow; a ranged spell attack on something that isn't a spell (a supernatural blast)
+ * reads as thrown.
  * `unarmed` is the soft one — PF1 has no first-class marker for an unarmed strike (there is no
  * `unarmed` weapon group and no attack subtype for it), so it is recognised by name and by the
  * `close` weapon group, and anything unrecognised falls through to `melee`. Detecting it wrongly
  * is cheap; guessing elaborately would not be.
  */
 export function inferAttackType(item, action) {
+  if (isSpellItem(item)) return SPELL_CHOICE;
   if (item?.type === "attack" && item.system?.subType === "natural") return "natural";
 
   const groups = item?.system?.weaponGroups?.value ?? item?.system?.weaponGroups?.base ?? [];
@@ -197,11 +209,15 @@ function drawContext(token, tableKey, { itemId = null, actionId = null, defender
 // --- 3. the dialog ----------------------------------------------------------
 
 async function promptAttackType(preselected) {
-  const keys = catalog.fumbleTableKeys();
+  const keys = [...catalog.fumbleTableKeys()];
   if (!keys.length) {
     ui.notifications.error(`${MODULE_ID}: no fumble tables are loaded.`);
     return null;
   }
+
+  // A spell attack's fumble is a wild surge (WILD-SURGE.md §4), offered alongside the weapon tables
+  // so a wrong guess either way costs one click.
+  if (catalog.getSurgeTable("spellFumble")) keys.push(SPELL_CHOICE);
 
   const options = keys.map((key) => {
     const label = game.i18n.localize(`CRITICAL_EFFECTS.Fumble.Table.${key}`);
@@ -248,6 +264,21 @@ async function promptAttackType(preselected) {
 async function startDraw({ token, preselected = null, sourceMessageId = null, attack = {} }) {
   const attackType = await promptAttackType(preselected);
   if (!attackType) return null; // cancelled
+
+  /* A spell's fumble rolls no fumble die (WILD-SURGE.md §4): the same request, on the Spell Fumble
+   * table, recorded onto the same card. The surge flow takes it from here. */
+  if (attackType === SPELL_CHOICE) {
+    const defender = attack.defenderTokenUuid ? fromUuidSync(attack.defenderTokenUuid) : null;
+    return startSurgeDraw({
+      caster: token,
+      target: defender ?? surgeTarget(token),
+      tableKey: "spellFumble",
+      sourceMessageId,
+      spell: spellContext(fumbleActionOf({ tokenUuid: token?.uuid, actorId: token?.actor?.id, ...attack })),
+      // The attack missed on its own; the surge rides along with it (WILD-SURGE.md §5.5).
+      resolution: "addition",
+    });
+  }
 
   const resultTable = catalog.fumbleResultTable(attackType);
   if (!resultTable) {
@@ -446,31 +477,19 @@ async function recordFumble(source, { context, total, rerolledFrom = null }) {
 function fumbleActionOf({ tokenUuid = null, actorId = null, itemId = null, actionId = null } = {}) {
   if (!itemId) return null;
   const actor = (tokenUuid ? fromUuidSync(tokenUuid)?.actor : null) ?? (actorId ? game.actors.get(actorId) : null);
-  const item = actor?.items.get(itemId);
+  const item = actor?.items?.get(itemId);
   return item?.actions?.get(actionId) ?? item?.defaultAction ?? null;
 }
 
 // --- 6. luck ----------------------------------------------------------------
-
-/** astora-mod's luck API, or null when there is none to spend. */
-function luckApi() {
-  if (!game.modules.get("astora-mod")?.active) return null;
-  return game.astoraMod?.luck ?? null;
-}
-
-function fumblerOf({ tokenUuid = null, actorId = null } = {}) {
-  return (tokenUuid ? fromUuidSync(tokenUuid)?.actor : null) ?? (actorId ? game.actors.get(actorId) : null);
-}
 
 /**
  * Offer the fumbler's owner a luck reroll. Only for a player's character with luck to its name — a
  * monster has none, and a button it can never use is noise.
  */
 async function offerLuck(message, context) {
-  const api = luckApi();
-  const actor = fumblerOf(context);
-  if (!api || !actor?.hasPlayerOwner) return;
-  if (!(api.sources(actor) ?? []).length) return;
+  const actor = partyActor(context);
+  if (!canOfferLuck(actor)) return;
 
   await addButtons(message, [{
     type: LUCK_TYPE,
@@ -490,21 +509,8 @@ async function offerLuck(message, context) {
  * card through the generic update primitive, and the GM's `updateChatMessage` hook does the rest.
  */
 async function spendLuck(descriptor, { message }) {
-  const api = luckApi();
-  const actor = fumblerOf(descriptor.data);
-  if (!api || !actor) {
-    ui.notifications.warn(`${MODULE_ID}: luck can't be spent here.`);
-    return;
-  }
-
-  const sources = (api.sources(actor) ?? []).filter((s) => s.available > 0);
-  if (!sources.length) {
-    ui.notifications.warn(`${MODULE_ID}: ${actor.name} has no luck left to spend.`);
-    return;
-  }
-  const source = sources.length === 1 ? sources[0] : await pickLuckSource(sources);
+  const source = await spendOneLuck(partyActor(descriptor.data));
   if (!source) return;
-  if (!(await api.spend(actor, source.key))) return; // the API says why
 
   const roll = await new Roll(`1d${FUMBLE_ROWS}`).evaluate();
   await showDice([roll]);
@@ -512,20 +518,6 @@ async function spendLuck(descriptor, { message }) {
   const payload = { total: roll.total, source: source.label ?? source.key, by: game.user.id };
   if (game.user.isGM) await applyReroll(message, payload);
   else await gmRequest("updateDocument", { uuid: message.uuid, updates: { [`flags.${MODULE_ID}.${REROLL_FLAG}`]: payload } });
-}
-
-async function pickLuckSource(sources) {
-  const esc = foundry.utils.escapeHTML;
-  const options = sources
-    .map((s, i) => `<label class="checkbox"><input type="radio" name="source" value="${s.key}"${i ? "" : " checked"}> ${esc(s.label ?? s.key)} (${s.available})</label>`)
-    .join("");
-  const key = await foundry.applications.api.DialogV2.prompt({
-    window: { title: "Spend Luck" },
-    content: `<div class="ce-dialog"><p>Spend which luck?</p>${options}</div>`,
-    ok: { label: "Reroll", callback: (_event, button) => button.form.querySelector('input[name="source"]:checked')?.value },
-    rejectClose: false,
-  }).catch(() => null);
-  return sources.find((s) => s.key === key) ?? null;
 }
 
 /**

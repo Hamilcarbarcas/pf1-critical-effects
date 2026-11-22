@@ -21,6 +21,8 @@ import { startCritResolution } from "./crit-dialog.mjs";
 import { offerLethalButton } from "./lethal.mjs";
 import { onAttackCard } from "../integrations/sequential-attacks.mjs";
 import { isDeferred } from "./confirm-deferral.mjs";
+import { isSpellItem } from "../wild/surge-flow.mjs";
+import { resolveSpellCrit, spellCritButton } from "../wild/spell-crit.mjs";
 
 const BUTTON_TYPE = "resolve-crit";
 
@@ -53,10 +55,14 @@ async function attachCritButton(actionUse, message) {
 
   const targets = actionUse.shared?.targets ?? [];
 
+  // A spell's crit is a wild surge rather than a critical effect (WILD-SURGE.md §4); same button
+  // type, so the immunity marking and §7.8's offer and withdraw treat it like any other.
+  const item = actionUse.shared?.item ?? actionUse.item;
+  const look = isSpellItem(item) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
+
   await addButtons(message, [{
     type: BUTTON_TYPE,
-    label: "Critical Effect",
-    icon: "fa-solid fa-burst",
+    ...look,
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,
@@ -125,6 +131,19 @@ async function resolveCrit(descriptor, { message }) {
     canvas.tokens?.controlled?.[0]?.document ??
     null;
 
+  const weaponResolution = () => openWeaponResolution({ descriptor, message, actor, item, action, target });
+
+  /* Decided from the live item rather than the descriptor, so a spell card posted before phase 3
+   * (whose button still says "Critical Effect") resolves as a spell too. A spell's target is
+   * optional: only a surge result routed to it needs one. */
+  if (isSpellItem(item)) {
+    return resolveSpellCrit({ message, actor, action, target, attackIndex: descriptor.data?.attackIndex ?? 0, weaponResolution });
+  }
+  return weaponResolution();
+}
+
+/** The weapon crit resolution (§7.2), from the attack behind the card. */
+async function openWeaponResolution({ descriptor, message, actor, item, action, target }) {
   if (!target) {
     ui.notifications.warn(`${MODULE_ID}: target a token to resolve the critical against.`);
     return;

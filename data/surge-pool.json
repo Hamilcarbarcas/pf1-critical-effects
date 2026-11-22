@@ -1,0 +1,3376 @@
+{
+  "version": 1,
+  "_source": "THE source for wild surge content (WILD-SURGE.md). data/surges.json is generated from this file by tools/surges-to-tables.mjs and must not be hand-edited. First built by tools/import-surge-article.mjs from content/wild-surge-article.bbcode on 2026-11-18.",
+  "_tags": "`tables` gives an entry's face range on each d100 table it sits on, numbered as the WA article numbers them; a range is [min, max], inclusive. Rows are peers: the die picks which surge, not how bad. `polarity` (positive | negative | neutral, from the point of view of whoever the surge lands on) is required on every Wild Surge table entry, because the crit and fumble tables route their Wild Surge draws by it.",
+  "_content": "An entry is COMPLETE with `id`, `name`, and its ranges. `text` is its prose (HTML, enriched on the card). `chain` lists the extra draws it makes instead of being an effect: [{ table: self | <table>, count }]. `pick` names sub-rolls from `picks`, rolled when the result lands and shown with it. Mechanics use the fumble channels: `buffs`, `conditions`, `damage`, `save` as { type, dc } with `onFail`. A surge save's `dc` may be \"spell\" (the triggering spell's DC), and damage formulas may use @sl and @cl (its spell level and caster level). `recipient` (caster | target) says who \"you\" is on the four crit/fumble tables (default caster; Wild Surge entries route by polarity instead). `resolution: \"instead\"` marks a result that replaces the spell (\"the spell does not take effect\"); it overrides the trigger's default. `area: true` means the effect hits whoever is in an area: apply buttons act on the selected tokens and no single save is embedded.",
+  "picks": {
+    "damageType": {
+      "formula": "1d8",
+      "label": "Damage type",
+      "faces": [
+        {
+          "range": [
+            1,
+            1
+          ],
+          "text": "Slashing"
+        },
+        {
+          "range": [
+            2,
+            2
+          ],
+          "text": "Piercing"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Bludgeoning"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Fire"
+        },
+        {
+          "range": [
+            5,
+            5
+          ],
+          "text": "Cold"
+        },
+        {
+          "range": [
+            6,
+            6
+          ],
+          "text": "Electricity"
+        },
+        {
+          "range": [
+            7,
+            7
+          ],
+          "text": "Acid"
+        },
+        {
+          "range": [
+            8,
+            8
+          ],
+          "text": "Sonic"
+        }
+      ]
+    },
+    "heightChange": {
+      "formula": "1d8",
+      "label": "Height",
+      "faces": [
+        {
+          "range": [
+            1,
+            1
+          ],
+          "text": "Shrink 1 inch"
+        },
+        {
+          "range": [
+            2,
+            2
+          ],
+          "text": "Grow 2 inches"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Shrink 3 inches"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Grow 4 inches"
+        },
+        {
+          "range": [
+            5,
+            5
+          ],
+          "text": "Shrink 5 inches"
+        },
+        {
+          "range": [
+            6,
+            6
+          ],
+          "text": "Grow 6 inches"
+        },
+        {
+          "range": [
+            7,
+            7
+          ],
+          "text": "Shrink 7 inches"
+        },
+        {
+          "range": [
+            8,
+            8
+          ],
+          "text": "Grow 8 inches"
+        }
+      ]
+    },
+    "polymorphForm": {
+      "formula": "1d10",
+      "label": "Form",
+      "faces": [
+        {
+          "range": [
+            1,
+            1
+          ],
+          "text": "Gorilla"
+        },
+        {
+          "range": [
+            2,
+            2
+          ],
+          "text": "Deer"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Bear"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Mouse"
+        },
+        {
+          "range": [
+            5,
+            5
+          ],
+          "text": "Fish"
+        },
+        {
+          "range": [
+            6,
+            6
+          ],
+          "text": "Chicken"
+        },
+        {
+          "range": [
+            7,
+            7
+          ],
+          "text": "Hawk"
+        },
+        {
+          "range": [
+            8,
+            8
+          ],
+          "text": "Dire Bear"
+        },
+        {
+          "range": [
+            9,
+            9
+          ],
+          "text": "Adult Red Dragon"
+        },
+        {
+          "range": [
+            10,
+            10
+          ],
+          "text": "Stone statue of yourself"
+        }
+      ]
+    },
+    "summonLevel": {
+      "formula": "1d6 + 3",
+      "label": "Summon monster list level"
+    },
+    "goo": {
+      "formula": "1d10",
+      "label": "Goo",
+      "faces": [
+        {
+          "range": [
+            1,
+            2
+          ],
+          "text": "Honey"
+        },
+        {
+          "range": [
+            3,
+            4
+          ],
+          "text": "Alchemist's fire"
+        },
+        {
+          "range": [
+            5,
+            6
+          ],
+          "text": "Aboleth mucus"
+        },
+        {
+          "range": [
+            7,
+            8
+          ],
+          "text": "Black pudding"
+        },
+        {
+          "range": [
+            9,
+            9
+          ],
+          "text": "Positive energy"
+        },
+        {
+          "range": [
+            10,
+            10
+          ],
+          "text": "Negative energy"
+        }
+      ]
+    },
+    "hydraHeads": {
+      "formula": "1d8 + 4",
+      "label": "Hydra heads"
+    },
+    "hydraType": {
+      "formula": "1d4",
+      "label": "Hydra type",
+      "faces": [
+        {
+          "range": [
+            1,
+            2
+          ],
+          "text": "Normal"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Cryohydra"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Pyrohydra"
+        }
+      ]
+    },
+    "slotLevel": {
+      "formula": "1d10",
+      "label": "Slot level (or lower)"
+    },
+    "itemCategory": {
+      "formula": "1d6",
+      "label": "Item",
+      "faces": [
+        {
+          "range": [
+            1,
+            1
+          ],
+          "text": "Weapon"
+        },
+        {
+          "range": [
+            2,
+            2
+          ],
+          "text": "Armor"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Wand"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Wondrous item"
+        },
+        {
+          "range": [
+            5,
+            5
+          ],
+          "text": "Ring"
+        },
+        {
+          "range": [
+            6,
+            6
+          ],
+          "text": "Specific cursed item"
+        }
+      ]
+    },
+    "animalForm": {
+      "formula": "1d10",
+      "label": "Animal",
+      "faces": [
+        {
+          "range": [
+            1,
+            1
+          ],
+          "text": "Gorilla"
+        },
+        {
+          "range": [
+            2,
+            2
+          ],
+          "text": "Deer"
+        },
+        {
+          "range": [
+            3,
+            3
+          ],
+          "text": "Bear"
+        },
+        {
+          "range": [
+            4,
+            4
+          ],
+          "text": "Mouse"
+        },
+        {
+          "range": [
+            5,
+            5
+          ],
+          "text": "Eagle"
+        },
+        {
+          "range": [
+            6,
+            6
+          ],
+          "text": "Fish"
+        },
+        {
+          "range": [
+            7,
+            10
+          ],
+          "text": "Chicken"
+        }
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "sf-random-spell",
+      "name": "Random Spell",
+      "tables": {
+        "spellFumble": [
+          1,
+          20
+        ]
+      },
+      "text": "<p>The effects of a random spell of the same level and school manifests centered on you. The spell's caster level and DC are determined as if cast by you. If a spell can effect multiple target creatures, it targets as many as possible, starting with those closest to you. Any other decisions relevant to the spell's effects are determined randomly.</p>"
+    },
+    {
+      "id": "sf-wild-surge",
+      "name": "Wild Surge",
+      "tables": {
+        "spellFumble": [
+          21,
+          40
+        ]
+      },
+      "text": "<p>Roll on the Wild Surge table. Its effects target you if negative and your target if positive.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "sf-double-wild-surge",
+      "name": "Double Wild Surge",
+      "tables": {
+        "spellFumble": [
+          41,
+          45
+        ]
+      },
+      "text": "<p>Roll twice on the Wild Surge table. Each's effects target you if negative and your target if positive.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "sf-fumble-and-surge",
+      "name": "Fumble and Surge",
+      "tables": {
+        "spellFumble": [
+          46,
+          50
+        ]
+      },
+      "text": "<p>Roll again on this table, and once on the Wild Surge table. The effect of the wild surge targets you if it is negative and your target if it is positive.</p>",
+      "chain": [
+        {
+          "table": "self",
+          "count": 1
+        },
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "sf-spell-rebounds",
+      "name": "Spell Rebounds",
+      "tables": {
+        "spellFumble": [
+          51,
+          55
+        ]
+      },
+      "text": "<p>The spell targets you instead of your target(s).</p>"
+    },
+    {
+      "id": "sf-strikes-an-ally",
+      "name": "Strikes an Ally",
+      "tables": {
+        "spellFumble": [
+          56,
+          60
+        ]
+      },
+      "text": "<p>Re-roll your spell's attack, targeting your nearest ally instead.</p>"
+    },
+    {
+      "id": "sf-reroll-twice",
+      "name": "Reroll Twice",
+      "tables": {
+        "spellFumble": [
+          61,
+          65
+        ],
+        "spellCritical": [
+          56,
+          60
+        ]
+      },
+      "text": "<p>Reroll twice on this table.</p>",
+      "chain": [
+        {
+          "table": "self",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "sf-backlash",
+      "name": "Backlash",
+      "tables": {
+        "spellFumble": [
+          66,
+          70
+        ]
+      },
+      "text": "<p>The spell's energy triggers a backlash, dealing 1d6 damage to you per spell level.</p>",
+      "recipient": "caster",
+      "damage": [
+        {
+          "formula": "(@sl)d6",
+          "type": "untyped"
+        }
+      ]
+    },
+    {
+      "id": "sf-spell-burned-out",
+      "name": "Spell Burned Out",
+      "tables": {
+        "spellFumble": [
+          71,
+          75
+        ]
+      },
+      "text": "<p>You lose the ability to cast the fumbled spell for 24 hours.</p>"
+    },
+    {
+      "id": "sf-inverted-spell",
+      "name": "Inverted Spell",
+      "tables": {
+        "spellFumble": [
+          76,
+          77
+        ]
+      },
+      "text": "<p>Invert all effects of the spell (damage becomes healing, penalties become bonuses, etc. - DM discretion).</p>"
+    },
+    {
+      "id": "sf-body-swap",
+      "name": "Body Swap",
+      "tables": {
+        "spellFumble": [
+          78,
+          78
+        ]
+      },
+      "text": "<p>Switch bodies with the target of the spell (no save, +15 on Caster Level check to overcome Spell Resistance). The effect is permanent until dispelled (DC 25).</p>"
+    },
+    {
+      "id": "sf-wall-of-force",
+      "name": "Wall of Force",
+      "tables": {
+        "spellFumble": [
+          79,
+          79
+        ]
+      },
+      "text": "<p>A permanent wall of force appears between you and the target of your spell as large as the environment allowed, up to one 10-ft square per level (extends to the sides until there is no room, then up).</p>"
+    },
+    {
+      "id": "sf-hostile-monster",
+      "name": "Hostile Monster",
+      "tables": {
+        "spellFumble": [
+          80,
+          80
+        ]
+      },
+      "text": "<p>A random hostile monster appears from the summon monster list (at the fumbled spell's level) adjacent to you. It is not a summoned creature, but permanent and brought here from its native place.</p>"
+    },
+    {
+      "id": "sf-displaced-spell",
+      "name": "Displaced Spell",
+      "tables": {
+        "spellFumble": [
+          81,
+          81
+        ]
+      },
+      "text": "<p>The effect of this spell replaces the effect of the next spell you cast.</p>"
+    },
+    {
+      "id": "sf-cascading-displacement",
+      "name": "Cascading Displacement",
+      "tables": {
+        "spellFumble": [
+          82,
+          82
+        ]
+      },
+      "text": "<p>The effect of this spell replaces the effect of the next spell you cast. That spell's effect replaces the next spell you cast, and so on. This continues for 1d10 spell casts.</p>"
+    },
+    {
+      "id": "sf-reroll-three-times",
+      "name": "Reroll Three Times",
+      "tables": {
+        "spellFumble": [
+          83,
+          83
+        ],
+        "spellCritical": [
+          90,
+          90
+        ]
+      },
+      "text": "<p>Reroll three times on this table.</p>",
+      "chain": [
+        {
+          "table": "self",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "sf-butterfly-swarm",
+      "name": "Butterfly Swarm",
+      "tables": {
+        "spellFumble": [
+          84,
+          84
+        ]
+      },
+      "text": "<p>A stream of butterflies obscures all vision in a 20 ft. radius around you for 2 rounds.</p>"
+    },
+    {
+      "id": "sf-private-time-stop",
+      "name": "Private Time Stop",
+      "tables": {
+        "spellFumble": [
+          85,
+          85
+        ]
+      },
+      "text": "<p>Time freezes for 1 round as the spell Time Stop, but only for you.</p>"
+    },
+    {
+      "id": "sf-misdirected-wish",
+      "name": "Misdirected Wish",
+      "tables": {
+        "spellFumble": [
+          86,
+          86
+        ]
+      },
+      "text": "<p>You gain the immediate effects of a Wish spell. Whatever you wish for is instead granted to the target of your spell (If you attempt to be sneaky and wish for something bad, or nothing at all, the target gets to make the choice instead).</p>"
+    },
+    {
+      "id": "sf-rat-form",
+      "name": "Rat Form",
+      "tables": {
+        "spellFumble": [
+          87,
+          87
+        ]
+      },
+      "text": "<p>You are subject to a baleful polymorph, turning into a rat (save as the fumbled spell).</p>"
+    },
+    {
+      "id": "sf-fleeting-revelation",
+      "name": "Fleeting Revelation",
+      "tables": {
+        "spellFumble": [
+          88,
+          88
+        ]
+      },
+      "text": "<p>You are filled with a sudden, life altering revelation. You are stunned 1d4 rounds (no save). Gain a permanent +1 inherent Wisdom bonus for each round stunned. If you already have a permanent inherent wisdom bonus, instead increase it by this amount, to a maximum of +5. The next time you rest, the revelation is lost, and your Wisdom score returns to normal.</p>",
+      "recipient": "caster",
+      "conditions": [
+        {
+          "id": "stunned",
+          "duration": {
+            "value": "1d4",
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sf-shared-pain",
+      "name": "Shared Pain",
+      "tables": {
+        "spellFumble": [
+          89,
+          89
+        ]
+      },
+      "text": "<p>Take damage equal to twice the amount of health your target is missing.</p>"
+    },
+    {
+      "id": "sf-ability-damage",
+      "name": "Ability Damage",
+      "tables": {
+        "spellFumble": [
+          90,
+          90
+        ]
+      },
+      "text": "<p>Take 1d4 points of ability damage to a random attribute.</p>"
+    },
+    {
+      "id": "sf-total-ability-damage",
+      "name": "Total Ability Damage",
+      "tables": {
+        "spellFumble": [
+          91,
+          91
+        ]
+      },
+      "text": "<p>Take 1d4 points of ability damage to all attributes (roll once and apply to all of them).</p>"
+    },
+    {
+      "id": "sf-hostile-mouse",
+      "name": "Hostile Mouse",
+      "tables": {
+        "spellFumble": [
+          92,
+          92
+        ]
+      },
+      "text": "<p>Summon a mouse adjacent and hostile to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sf-hostile-rhinoceros",
+      "name": "Hostile Rhinoceros",
+      "tables": {
+        "spellFumble": [
+          93,
+          93
+        ]
+      },
+      "text": "<p>Summon a rhinoceros adjacent and hostile to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sf-hostile-elephant",
+      "name": "Hostile Elephant",
+      "tables": {
+        "spellFumble": [
+          94,
+          94
+        ]
+      },
+      "text": "<p>Summon an elephant adjacent and hostile to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sf-hostile-hydra",
+      "name": "Hostile Hydra",
+      "tables": {
+        "spellFumble": [
+          95,
+          95
+        ]
+      },
+      "text": "<p>Summon a hydra adjacent and hostile to you (as summon monster spell, but the duration is permanent). The hydra has 1d8+4 heads. Roll 1d4 for type: 1-2=normal, 3=cryo, 4=pyro.</p>",
+      "pick": [
+        "hydraHeads",
+        "hydraType"
+      ]
+    },
+    {
+      "id": "sf-ethereal-slip",
+      "name": "Ethereal Slip",
+      "tables": {
+        "spellFumble": [
+          96,
+          96
+        ]
+      },
+      "text": "<p>You rip a hole into the ethereal plane and are teleported there for 1 round.</p>"
+    },
+    {
+      "id": "sf-spell-magnet",
+      "name": "Spell Magnet",
+      "tables": {
+        "spellFumble": [
+          97,
+          97
+        ],
+        "counterspellFumble": [
+          94,
+          94
+        ]
+      },
+      "text": "<p>For one round, the next offensive spell cast within 60 ft. of you automatically targets you if possible.</p>"
+    },
+    {
+      "id": "sf-spell-lightning-rod",
+      "name": "Spell Lightning Rod",
+      "tables": {
+        "spellFumble": [
+          98,
+          98
+        ],
+        "counterspellFumble": [
+          95,
+          95
+        ]
+      },
+      "text": "<p>For one round, every offensive spell cast within 60 ft. of you automatically targets you if possible.</p>"
+    },
+    {
+      "id": "sf-self-dispel",
+      "name": "Self-Dispel",
+      "tables": {
+        "spellFumble": [
+          99,
+          99
+        ],
+        "counterspellFumble": [
+          66,
+          68
+        ]
+      },
+      "text": "<p>You are subject to a dispel magic effect targeting you. Roll as though you cast it.</p>"
+    },
+    {
+      "id": "sf-unstable-casting",
+      "name": "Unstable Casting",
+      "tables": {
+        "spellFumble": [
+          100,
+          100
+        ],
+        "counterspellFumble": [
+          93,
+          93
+        ]
+      },
+      "text": "<p>Any spellcasting you attempt for the next minute automatically triggers a Wild Surge roll.</p>"
+    },
+    {
+      "id": "sc-random-spell",
+      "name": "Random Spell",
+      "tables": {
+        "spellCritical": [
+          1,
+          20
+        ]
+      },
+      "text": "<p>The effects of a random spell of the same level and school manifest as though cast by you. For all purposes (except the actual act of casting it) the spell is treated as though you just cast it.</p>"
+    },
+    {
+      "id": "sc-wild-surge",
+      "name": "Wild Surge",
+      "tables": {
+        "spellCritical": [
+          21,
+          40
+        ]
+      },
+      "text": "<p>Roll on the Wild Surge table. The effect of the wild surge targets you if it is positive and your target if it is negative.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "sc-double-wild-surge",
+      "name": "Double Wild Surge",
+      "tables": {
+        "spellCritical": [
+          41,
+          45
+        ]
+      },
+      "text": "<p>Roll twice on the Wild Surge table. Each's effects target you if it is positive and your target if negative.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "sc-critical-and-surge",
+      "name": "Critical and Surge",
+      "tables": {
+        "spellCritical": [
+          46,
+          50
+        ]
+      },
+      "text": "<p>Roll again on this table, and once on the Wild Surge table. The effect of the wild surge targets you if it is positive and your target if it is negative.</p>",
+      "chain": [
+        {
+          "table": "self",
+          "count": 1
+        },
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "sc-random-metamagic",
+      "name": "Random Metamagic",
+      "tables": {
+        "spellCritical": [
+          51,
+          55
+        ]
+      },
+      "text": "<p>The spell is cast as though under the effects of a random Metamagic feat. If a feat is chosen that does not impact the effect of the spell, choose again.</p>"
+    },
+    {
+      "id": "sc-magic-missile-volley",
+      "name": "Magic Missile Volley",
+      "tables": {
+        "spellCritical": [
+          61,
+          65
+        ]
+      },
+      "text": "<p>Add one magic missile (as per the spell), plus one per 2 caster levels to the effects of the spell. Targets may be chosen individually for the missiles.</p>"
+    },
+    {
+      "id": "sc-irresistible",
+      "name": "Irresistible",
+      "tables": {
+        "spellCritical": [
+          66,
+          69
+        ]
+      },
+      "text": "<p>Any saving throws for the spell automatically fail, and it automatically succeeds any attempts to bypass Spell Resistance.</p>"
+    },
+    {
+      "id": "sc-irresistible-and-maximized",
+      "name": "Irresistible and Maximized",
+      "tables": {
+        "spellCritical": [
+          70,
+          71
+        ]
+      },
+      "text": "<p>This spell automatically bypasses spell resistance, and all saving throws for it automatically fail. The spell also gains the effects of the Maximize Metamagic feat.</p>"
+    },
+    {
+      "id": "sc-healing-rebound",
+      "name": "Healing Rebound",
+      "tables": {
+        "spellCritical": [
+          72,
+          73
+        ]
+      },
+      "text": "<p>Heal 1d10 hit points per level of the spell.</p>"
+    },
+    {
+      "id": "sc-fast-healing",
+      "name": "Fast Healing",
+      "tables": {
+        "spellCritical": [
+          74,
+          75
+        ]
+      },
+      "text": "<p>Gain fast healing equal to the level of the spell for 1 minute.</p>"
+    },
+    {
+      "id": "sc-recovered-slot",
+      "name": "Recovered Slot",
+      "tables": {
+        "spellCritical": [
+          76,
+          77
+        ]
+      },
+      "text": "<p>Roll 1d10. Regain a used spell slot of that level or lower.</p>",
+      "pick": [
+        "slotLevel"
+      ]
+    },
+    {
+      "id": "sc-lightning-arcs",
+      "name": "Lightning Arcs",
+      "tables": {
+        "spellCritical": [
+          78,
+          79
+        ]
+      },
+      "text": "<p>Up to 3 creatures within close range take 1d10 lightning damage per level of the spell (Reflex half, save as the spell cast).</p>",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@sl)d10",
+          "type": "electric"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "sc-bestowed-curse",
+      "name": "Bestowed Curse",
+      "tables": {
+        "spellCritical": [
+          80,
+          80
+        ]
+      },
+      "text": "<p>You cast Bestow curse (as spell) on the target of your spell.</p>"
+    },
+    {
+      "id": "sc-baby-form",
+      "name": "Baby Form",
+      "tables": {
+        "spellCritical": [
+          81,
+          81
+        ]
+      },
+      "text": "<p>The target of your spell is polymorphed into a cute baby self for 1d6 hours. str, con, dex all to 1 (DC 20 Fortitude save negates). A second Fortitude save is required to retain their current mental self during the transformation.</p>"
+    },
+    {
+      "id": "sc-infatuation",
+      "name": "Infatuation",
+      "tables": {
+        "spellCritical": [
+          82,
+          82
+        ]
+      },
+      "text": "<p>Target falls deeply in love with you, forsaking all other loyalties (Will DC 20 negates). The duration of the effect is equal to the caster's charisma modifier + 1 week (minimum 1 week).</p>"
+    },
+    {
+      "id": "sc-planar-swap",
+      "name": "Planar Swap",
+      "tables": {
+        "spellCritical": [
+          83,
+          83
+        ]
+      },
+      "text": "<p>A 10 ft. radius sphere centered on the target switches with an equal sized area from another random plane (creatures stay, only environment switches). Switched section is severed from the host plane and normalizes over the course of a minute</p>"
+    },
+    {
+      "id": "sc-loyal-summon",
+      "name": "Loyal Summon",
+      "tables": {
+        "spellCritical": [
+          84,
+          84
+        ]
+      },
+      "text": "<p>A random monster appears from the summon monster list (at the spell's level) adjacent to you. It is still a summoned creature, but its duration is permanent until it is destroyed or dismissed. It will follow your commands as the spell Summon Monster.</p>"
+    },
+    {
+      "id": "sc-minor-item",
+      "name": "Minor Item",
+      "tables": {
+        "spellCritical": [
+          85,
+          85
+        ]
+      },
+      "text": "<p>The spell does not take effect, but a random minor magic item (1d6, 1=weapon, 2=armor, 3=wand, 4=wondrous item, 5=ring, 6=specific cursed item) appears in your hands.</p>",
+      "pick": [
+        "itemCategory"
+      ],
+      "resolution": "instead"
+    },
+    {
+      "id": "sc-medium-item",
+      "name": "Medium Item",
+      "tables": {
+        "spellCritical": [
+          86,
+          86
+        ]
+      },
+      "text": "<p>The spell does not take effect, but a random medium magic item (1d6, 1=weapon, 2=armor, 3=wand, 4=wondrous item, 5=ring, 6=specific cursed item) appears in your hands.</p>",
+      "pick": [
+        "itemCategory"
+      ],
+      "resolution": "instead"
+    },
+    {
+      "id": "sc-major-item",
+      "name": "Major Item",
+      "tables": {
+        "spellCritical": [
+          87,
+          87
+        ]
+      },
+      "text": "<p>The spell does not take effect, but a random major magic item (1d6, 1=weapon, 2=armor, 3=wand, 4=wondrous item, 5=ring, 6=specific cursed item) appears in your hands.</p>",
+      "pick": [
+        "itemCategory"
+      ],
+      "resolution": "instead"
+    },
+    {
+      "id": "sc-echoing-spell",
+      "name": "Echoing Spell",
+      "tables": {
+        "spellCritical": [
+          88,
+          88
+        ]
+      },
+      "text": "<p>The spell's effects are repeated 1d4 rounds later. If the targets of the spell are no longer legal, you may select new targets.</p>"
+    },
+    {
+      "id": "sc-critical-streak",
+      "name": "Critical Streak",
+      "tables": {
+        "spellCritical": [
+          89,
+          89
+        ]
+      },
+      "text": "<p>Automatically roll another Critical Wild Surge for the next 1d6 spells you cast that include an attack roll. This effect lasts a maximum of 10 minutes.</p>"
+    },
+    {
+      "id": "sc-bonus-spell",
+      "name": "Bonus Spell",
+      "tables": {
+        "spellCritical": [
+          91,
+          91
+        ]
+      },
+      "text": "<p>You may cast another spell with a casting time of a standard action this round as a free action.</p>"
+    },
+    {
+      "id": "sc-psychic-feedback",
+      "name": "Psychic Feedback",
+      "tables": {
+        "spellCritical": [
+          92,
+          92
+        ]
+      },
+      "text": "<p>You create a burst of psychic feedback between yourself and the target. You deal 2d6 damage per caster level to them, and you are stunned for 1 round (no saves).</p>",
+      "recipient": "caster",
+      "conditions": [
+        {
+          "id": "stunned",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ],
+      "damage": [
+        {
+          "formula": "(@cl * 2)d6",
+          "type": "untyped"
+        }
+      ]
+    },
+    {
+      "id": "sc-animal-form",
+      "name": "Animal Form",
+      "tables": {
+        "spellCritical": [
+          93,
+          93
+        ]
+      },
+      "text": "<p>The target polymorphs into an animal for 2d4 rounds (Fort save negates, DC as spell cast). Roll 1d10 to determine the form: 1=Gorilla, 2=Deer, 3=Bear, 4=Mouse, 5=Eagle, 6=Fish, 7-10=Chicken. Target must make a Will Save (same DC) or revert their mental state to that of the animal shifted to for the duration and 1d4 rounds afterwards.</p>",
+      "pick": [
+        "animalForm"
+      ]
+    },
+    {
+      "id": "sc-animal-mind",
+      "name": "Animal Mind",
+      "tables": {
+        "spellCritical": [
+          94,
+          94
+        ]
+      },
+      "text": "<p>The target believes they are an animal for 2d4 rounds and behaves accordingly (Will save negates, DC as spell cast). Roll 1d10 to determine the animal: 1=Gorilla, 2=Deer, 3=Bear, 4=Mouse, 5=Eagle, 6=Fish, 7-10=Chicken.</p>",
+      "pick": [
+        "animalForm"
+      ]
+    },
+    {
+      "id": "sc-rat-form",
+      "name": "Rat Form",
+      "tables": {
+        "spellCritical": [
+          95,
+          95
+        ]
+      },
+      "text": "<p>The target is subject to a baleful polymorph, turning into a rat (save as the cast spell).</p>"
+    },
+    {
+      "id": "sc-pain-transfer",
+      "name": "Pain Transfer",
+      "tables": {
+        "spellCritical": [
+          96,
+          96
+        ]
+      },
+      "text": "<p>Deal damage equal to twice the amount of health you are missing to the target.</p>"
+    },
+    {
+      "id": "sc-friendly-mouse",
+      "name": "Friendly Mouse",
+      "tables": {
+        "spellCritical": [
+          97,
+          97
+        ]
+      },
+      "text": "<p>Summon a mouse adjacent and friendly to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sc-friendly-rhinoceros",
+      "name": "Friendly Rhinoceros",
+      "tables": {
+        "spellCritical": [
+          98,
+          98
+        ]
+      },
+      "text": "<p>Summon a rhinoceros adjacent and friendly to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sc-friendly-elephant",
+      "name": "Friendly Elephant",
+      "tables": {
+        "spellCritical": [
+          99,
+          99
+        ]
+      },
+      "text": "<p>Summon an elephant adjacent and friendly to you (as summon monster spell, but the duration is permanent).</p>"
+    },
+    {
+      "id": "sc-friendly-hydra",
+      "name": "Friendly Hydra",
+      "tables": {
+        "spellCritical": [
+          100,
+          100
+        ]
+      },
+      "text": "<p>Summon a hydra adjacent and friendly to you (as summon monster spell, but the duration is 24 hours). The hydra has 1d8+4 heads. Roll 1d4 for type: 1-2=normal, 3=cryo, 4=pyro.</p>",
+      "pick": [
+        "hydraHeads",
+        "hydraType"
+      ]
+    },
+    {
+      "id": "cf-wild-surge",
+      "name": "Wild Surge",
+      "tables": {
+        "counterspellFumble": [
+          1,
+          25
+        ]
+      },
+      "text": "<p>Roll on the Wild Surge table. The effect targets you if it is a negative one or the target if it is a positive one.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "cf-violent-collapse",
+      "name": "Violent Collapse",
+      "tables": {
+        "counterspellFumble": [
+          26,
+          35
+        ]
+      },
+      "text": "<p>Your counterspell collapses violently, dealing 2d6 force damage per spell level to you (Fortitude save for half).</p>",
+      "recipient": "caster",
+      "damage": [
+        {
+          "formula": "(@sl * 2)d6",
+          "type": "force"
+        }
+      ],
+      "save": {
+        "type": "fort",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "cf-double-wild-surge",
+      "name": "Double Wild Surge",
+      "tables": {
+        "counterspellFumble": [
+          36,
+          40
+        ]
+      },
+      "text": "<p>Roll twice on the Wild Surge table. Each effect targets you if it is a negative one or the target if it is a positive one.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cf-roll-twice",
+      "name": "Roll Twice",
+      "tables": {
+        "counterspellFumble": [
+          41,
+          45
+        ],
+        "counterspellCritical": [
+          61,
+          65
+        ]
+      },
+      "text": "<p>Roll Twice on this table.</p>",
+      "chain": [
+        {
+          "table": "self",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cf-spell-duplicated",
+      "name": "Spell Duplicated",
+      "tables": {
+        "counterspellFumble": [
+          46,
+          50
+        ]
+      },
+      "text": "<p>A second copy of the targeted spell is cast. The caster may choose new targets for it.</p>"
+    },
+    {
+      "id": "cf-staggered",
+      "name": "Staggered",
+      "tables": {
+        "counterspellFumble": [
+          51,
+          55
+        ]
+      },
+      "text": "<p>You are staggered for 1 round, and must succeed at a concentration check (DC as the targeted spell) or lose a spell slot of your choice.</p>",
+      "recipient": "caster",
+      "conditions": [
+        {
+          "id": "staggered",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cf-arcane-flash",
+      "name": "Arcane Flash",
+      "tables": {
+        "counterspellFumble": [
+          56,
+          60
+        ]
+      },
+      "text": "<p>You are blinded for 1 round by a surge of arcane energy.</p>",
+      "recipient": "caster",
+      "conditions": [
+        {
+          "id": "blind",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cf-energized-caster",
+      "name": "Energized Caster",
+      "tables": {
+        "counterspellFumble": [
+          61,
+          65
+        ]
+      },
+      "text": "<p>You energize the caster, and they regain the slot spent to cast the targeted spell.</p>"
+    },
+    {
+      "id": "cf-backlash-stun",
+      "name": "Backlash Stun",
+      "tables": {
+        "counterspellFumble": [
+          69,
+          71
+        ]
+      },
+      "text": "<p>A magical backlash stuns you for 1 round.</p>",
+      "recipient": "caster",
+      "conditions": [
+        {
+          "id": "stunned",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cf-lost-slot",
+      "name": "Lost Slot",
+      "tables": {
+        "counterspellFumble": [
+          72,
+          73
+        ]
+      },
+      "text": "<p>You lose a random spell slot of the level of the targeted spell. If none are available, lose a random slot of the closest level to it (must be a higher level if any are available, otherwise your highest available slot).</p>"
+    },
+    {
+      "id": "cf-fractured-casting",
+      "name": "Fractured Casting",
+      "tables": {
+        "counterspellFumble": [
+          74,
+          75
+        ]
+      },
+      "text": "<p>You fracture your ability to access spells. Your Caster Level is reduced by 1d6 for 1 minute. You cannot cast any spells for which your caster level is no longer high enough for your class to cast.</p>"
+    },
+    {
+      "id": "cf-warded-target",
+      "name": "Warded Target",
+      "tables": {
+        "counterspellFumble": [
+          76,
+          77
+        ]
+      },
+      "text": "<p>The target gains a +4 bonus to all saving throws from any spell cast by you for the next 24 hours.</p>"
+    },
+    {
+      "id": "cf-clinging-magic",
+      "name": "Clinging Magic",
+      "tables": {
+        "counterspellFumble": [
+          78,
+          79
+        ]
+      },
+      "text": "<p>Unstable magic clings to you. Any spells cast in the next round must target you if possible.</p>"
+    },
+    {
+      "id": "cf-school-lockout",
+      "name": "School Lockout",
+      "tables": {
+        "counterspellFumble": [
+          80,
+          81
+        ]
+      },
+      "text": "<p>You lose the ability to cast spells of the schools of the targeted spell or the spell you used to attempt a counter for 1 minute.</p>"
+    },
+    {
+      "id": "cf-brief-instability",
+      "name": "Brief Instability",
+      "tables": {
+        "counterspellFumble": [
+          82,
+          83
+        ]
+      },
+      "text": "<p>Any spellcasting you attempt for the next 1d4 rounds automatically triggers a Wild Surge roll.</p>"
+    },
+    {
+      "id": "cf-shoved",
+      "name": "Shoved",
+      "tables": {
+        "counterspellFumble": [
+          84,
+          84
+        ]
+      },
+      "text": "<p>You are teleported up to 30 ft. in the direction of the target's choosing.</p>"
+    },
+    {
+      "id": "cf-silenced",
+      "name": "Silenced",
+      "tables": {
+        "counterspellFumble": [
+          85,
+          85
+        ]
+      },
+      "text": "<p>You are affected by a silence spell for 1 round per spell level of the targeted spell. The silence only affects you.</p>"
+    },
+    {
+      "id": "cf-slowed",
+      "name": "Slowed",
+      "tables": {
+        "counterspellFumble": [
+          86,
+          86
+        ]
+      },
+      "text": "<p>You are slowed for 1d4 rounds (as the Slow spell, no save).</p>"
+    },
+    {
+      "id": "cf-shaken-focus",
+      "name": "Shaken Focus",
+      "tables": {
+        "counterspellFumble": [
+          87,
+          87
+        ]
+      },
+      "text": "<p>You must make a concentration check (DC as the spell targeted) to cast any spell for the next minute.</p>"
+    },
+    {
+      "id": "cf-empowered-caster",
+      "name": "Empowered Caster",
+      "tables": {
+        "counterspellFumble": [
+          88,
+          88
+        ]
+      },
+      "text": "<p>The Target gains a +2 bonus to caster level for the next minute, including for the effects of the targeted spell.</p>"
+    },
+    {
+      "id": "cf-spell-immunity",
+      "name": "Spell Immunity",
+      "tables": {
+        "counterspellFumble": [
+          89,
+          89
+        ]
+      },
+      "text": "<p>The target gains immunity to your spells for 1 round</p>"
+    },
+    {
+      "id": "cf-heated-metal",
+      "name": "Heated Metal",
+      "tables": {
+        "counterspellFumble": [
+          90,
+          90
+        ]
+      },
+      "text": "<p>Any metal items worn or carried by you are subject to the effects of a Heat Metal spell (no save).</p>"
+    },
+    {
+      "id": "cf-feedback-loop",
+      "name": "Feedback Loop",
+      "tables": {
+        "counterspellFumble": [
+          91,
+          91
+        ]
+      },
+      "text": "<p>A feedback loop forms. Any spell you attempt to cast for the next 1d4 rounds is automatically subject to a counterspell attempt as though the target cast dispel magic to counter it (it takes no action on their part).</p>"
+    },
+    {
+      "id": "cf-lasting-school-lockout",
+      "name": "Lasting School Lockout",
+      "tables": {
+        "counterspellFumble": [
+          92,
+          92
+        ]
+      },
+      "text": "<p>You lose the ability to cast spells of the schools of the targeted spell or the spell you used to attempt a counter for 24 hours.</p>"
+    },
+    {
+      "id": "cf-drawn-harm",
+      "name": "Drawn Harm",
+      "tables": {
+        "counterspellFumble": [
+          96,
+          96
+        ]
+      },
+      "text": "<p>For the next 1d4 rounds, any detrimental spell effects that would affect your target affect you instead.</p>"
+    },
+    {
+      "id": "cf-drained-blessings",
+      "name": "Drained Blessings",
+      "tables": {
+        "counterspellFumble": [
+          97,
+          97
+        ]
+      },
+      "text": "<p>For the next 1d4 rounds, any positive spell effects that would affect you affect your target instead.</p>"
+    },
+    {
+      "id": "cf-counter-lost",
+      "name": "Counter Lost",
+      "tables": {
+        "counterspellFumble": [
+          98,
+          98
+        ]
+      },
+      "text": "<p>You cannot cast or prepare the spell used in the counter attempt for the next 24 hours.</p>"
+    },
+    {
+      "id": "cf-energy-line",
+      "name": "Energy Line",
+      "tables": {
+        "counterspellFumble": [
+          99,
+          99
+        ]
+      },
+      "text": "<p>A line of energy streams between you and the target. Anyone in that line (including you but not the target) takes 1d6 damage per level of the spell you used in the counter attempt (Reflex save for 1/2, DC as the spell, you cannot save).</p>",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@sl)d6",
+          "type": "untyped"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "cf-counter-burst",
+      "name": "Counter Burst",
+      "tables": {
+        "counterspellFumble": [
+          100,
+          100
+        ]
+      },
+      "text": "<p>The energy of your counterspell explodes around you, dealing 1d6 damage per level of the spell you used in the counter attempt to anyone in a 10 ft. radius burst (Reflex save for 1/2, DC as the spell, you cannot save).</p>",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@sl)d6",
+          "type": "untyped"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "cc-wild-surge",
+      "name": "Wild Surge",
+      "tables": {
+        "counterspellCritical": [
+          1,
+          25
+        ]
+      },
+      "text": "<p>Roll on the Wild Surge table. The effect targets you if it is a positive one or the target if it is a negative one.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "cc-stolen-spell",
+      "name": "Stolen Spell",
+      "tables": {
+        "counterspellCritical": [
+          26,
+          45
+        ]
+      },
+      "text": "<p>At your choice, you may allow the spell to finish. If you do, you may alter all decisions made for the spell (targets, modes, etc.) as though you cast it.</p>"
+    },
+    {
+      "id": "cc-violent-collapse",
+      "name": "Violent Collapse",
+      "tables": {
+        "counterspellCritical": [
+          46,
+          55
+        ]
+      },
+      "text": "<p>The countered spell collapses violently, dealing 2d6 force damage per spell level to the target (Fortitude save for half).</p>",
+      "recipient": "target",
+      "damage": [
+        {
+          "formula": "(@sl * 2)d6",
+          "type": "force"
+        }
+      ],
+      "save": {
+        "type": "fort",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "cc-double-wild-surge",
+      "name": "Double Wild Surge",
+      "tables": {
+        "counterspellCritical": [
+          56,
+          60
+        ]
+      },
+      "text": "<p>Roll twice on the Wild Surge table. Each effect targets you if it is a positive one or the target if it is a negative one.</p>",
+      "chain": [
+        {
+          "table": "wildSurge",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cc-captured-spell",
+      "name": "Captured Spell",
+      "tables": {
+        "counterspellCritical": [
+          66,
+          70
+        ]
+      },
+      "text": "<p>You gain the ability to cast the countered spell as a Spell-Like Ability. This ability lasts up to 24 hours or until you cast it.</p>"
+    },
+    {
+      "id": "cc-recovered-slot",
+      "name": "Recovered Slot",
+      "tables": {
+        "counterspellCritical": [
+          71,
+          75
+        ]
+      },
+      "text": "<p>You regain one spent spell slot of the level of the countered spell or lower.</p>"
+    },
+    {
+      "id": "cc-dispel-target",
+      "name": "Dispel Target",
+      "tables": {
+        "counterspellCritical": [
+          76,
+          77
+        ]
+      },
+      "text": "<p>The target is subject to a targeted dispel magic effect as though cast by you.</p>"
+    },
+    {
+      "id": "cc-shove-target",
+      "name": "Shove Target",
+      "tables": {
+        "counterspellCritical": [
+          78,
+          78
+        ]
+      },
+      "text": "<p>The target is teleported up to 30 ft. in the direction of your choosing.</p>"
+    },
+    {
+      "id": "cc-spell-learned",
+      "name": "Spell Learned",
+      "tables": {
+        "counterspellCritical": [
+          79,
+          79
+        ]
+      },
+      "text": "<p>You immediately learn the secrets to casting this spell, provided it exists on your spell list. If you are a spontaneous caster, add this spell to your spells known. If you are a prepared spellcaster, you may add this spell to your spellbook at any point over the next 24 hours (you must still pay the cost of adding it).</p>"
+    },
+    {
+      "id": "cc-fractured-casting",
+      "name": "Fractured Casting",
+      "tables": {
+        "counterspellCritical": [
+          80,
+          80
+        ]
+      },
+      "text": "<p>You fracture the caster's ability to access spells. Their Caster Level is reduced by 1d6 for 1 minute. They cannot cast any spells for which their caster level is no longer high enough for their class to cast.</p>"
+    },
+    {
+      "id": "cc-silence-target",
+      "name": "Silence Target",
+      "tables": {
+        "counterspellCritical": [
+          81,
+          81
+        ]
+      },
+      "text": "<p>The target is affected by a silence spell for 1 round per spell level used to counter them. The silence only affects them.</p>"
+    },
+    {
+      "id": "cc-slow-target",
+      "name": "Slow Target",
+      "tables": {
+        "counterspellCritical": [
+          82,
+          82
+        ]
+      },
+      "text": "<p>The target is slowed for 1d4 rounds (as the Slow spell, no save).</p>"
+    },
+    {
+      "id": "cc-rattled-caster",
+      "name": "Rattled Caster",
+      "tables": {
+        "counterspellCritical": [
+          83,
+          83
+        ]
+      },
+      "text": "<p>The target must make a concentration check (DC as the spell used to counter) to cast any spell for the next minute.</p>"
+    },
+    {
+      "id": "cc-empowered",
+      "name": "Empowered",
+      "tables": {
+        "counterspellCritical": [
+          84,
+          84
+        ]
+      },
+      "text": "<p>You gain a +2 bonus to caster level for the next minute.</p>"
+    },
+    {
+      "id": "cc-warded",
+      "name": "Warded",
+      "tables": {
+        "counterspellCritical": [
+          85,
+          85
+        ]
+      },
+      "text": "<p>You gain a +4 bonus to all saving throws from any spell cast by the target for the next 24 hours.</p>"
+    },
+    {
+      "id": "cc-heated-metal",
+      "name": "Heated Metal",
+      "tables": {
+        "counterspellCritical": [
+          86,
+          86
+        ]
+      },
+      "text": "<p>Any metal items worn or carried by the target are subject to the effects of a Heat Metal spell (no save).</p>"
+    },
+    {
+      "id": "cc-clinging-magic",
+      "name": "Clinging Magic",
+      "tables": {
+        "counterspellCritical": [
+          87,
+          87
+        ]
+      },
+      "text": "<p>Unstable magic clings to your target. Any spells cast in the next round must target them if possible.</p>"
+    },
+    {
+      "id": "cc-feedback-loop",
+      "name": "Feedback Loop",
+      "tables": {
+        "counterspellCritical": [
+          88,
+          88
+        ]
+      },
+      "text": "<p>A feedback loop forms. Any spell the target attempts to cast for the next 1d4 rounds is automatically subject to a counterspell attempt as though you cast dispel magic to counter it (you roll, but it takes no action on your part).</p>"
+    },
+    {
+      "id": "cc-dispersed-energy",
+      "name": "Dispersed Energy",
+      "tables": {
+        "counterspellCritical": [
+          89,
+          89
+        ]
+      },
+      "text": "<p>You disperse the energy of the spell amongst your allies. Each ally within 60 ft. gains a +2 enhancement bonus to all d20 rolls made for the next 1d4 rounds.</p>"
+    },
+    {
+      "id": "cc-unstable-target",
+      "name": "Unstable Target",
+      "tables": {
+        "counterspellCritical": [
+          90,
+          90
+        ]
+      },
+      "text": "<p>Any spellcasting the target attempts for the next minute automatically triggers a Wild Surge roll.</p>"
+    },
+    {
+      "id": "cc-arcane-flash",
+      "name": "Arcane Flash",
+      "tables": {
+        "counterspellCritical": [
+          91,
+          91
+        ]
+      },
+      "text": "<p>Your target is blinded for 1 round by a surge of arcane energy.</p>",
+      "recipient": "target",
+      "conditions": [
+        {
+          "id": "blind",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cc-spell-magnet",
+      "name": "Spell Magnet",
+      "tables": {
+        "counterspellCritical": [
+          92,
+          92
+        ]
+      },
+      "text": "<p>For one round, the next offensive spell cast within 60 ft. of the target automatically targets them if possible.</p>"
+    },
+    {
+      "id": "cc-spell-lightning-rod",
+      "name": "Spell Lightning Rod",
+      "tables": {
+        "counterspellCritical": [
+          93,
+          93
+        ]
+      },
+      "text": "<p>For one round, every offensive spell cast within 60 ft. of the target automatically targets them if possible.</p>"
+    },
+    {
+      "id": "cc-stolen-blessings",
+      "name": "Stolen Blessings",
+      "tables": {
+        "counterspellCritical": [
+          94,
+          94
+        ]
+      },
+      "text": "<p>For the next 1d4 rounds, any beneficial effects from spells that would affect your target affect you instead.</p>"
+    },
+    {
+      "id": "cc-spell-burst",
+      "name": "Spell Burst",
+      "tables": {
+        "counterspellCritical": [
+          95,
+          95
+        ]
+      },
+      "text": "<p>The energy of the spell explodes around the target, dealing 1d6 damage per level of the targeted spell to anyone in a 10 ft. radius burst (Reflex save for 1/2, DC as the spell, target cannot save).</p>",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@sl)d6",
+          "type": "untyped"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "cc-hijacked-casting",
+      "name": "Hijacked Casting",
+      "tables": {
+        "counterspellCritical": [
+          96,
+          96
+        ]
+      },
+      "text": "<p>For the next 1d4 rounds, anytime the target casts a spell, you may change any of the choices made for the spell (targets, effect types, etc.) as though you cast it.</p>"
+    },
+    {
+      "id": "cc-echo-counter",
+      "name": "Echo Counter",
+      "tables": {
+        "counterspellCritical": [
+          97,
+          97
+        ]
+      },
+      "text": "<p>Until the end of your next turn, you gain an additional cast of the spell used to counter as a free action.</p>"
+    },
+    {
+      "id": "cc-stolen-momentum",
+      "name": "Stolen Momentum",
+      "tables": {
+        "counterspellCritical": [
+          98,
+          98
+        ]
+      },
+      "text": "<p>You gain an additional move action you can take immediately, and the target loses their next move action.</p>"
+    },
+    {
+      "id": "cc-free-counter",
+      "name": "Free Counter",
+      "tables": {
+        "counterspellCritical": [
+          99,
+          99
+        ]
+      },
+      "text": "<p>You may attempt to counter one other spell before the end of your next turn without consuming a spell slot or action. This counter is treated as though you cast a Dispel Magic spell in the attempt.</p>"
+    },
+    {
+      "id": "cc-shared-vigor",
+      "name": "Shared Vigor",
+      "tables": {
+        "counterspellCritical": [
+          100,
+          100
+        ]
+      },
+      "text": "<p>All allies within 30 ft. of you gain 1d6 temporary hit points per level of the countered spell for 1 minute.</p>"
+    },
+    {
+      "id": "ws-shared-vulnerability",
+      "name": "Shared Vulnerability",
+      "tables": {
+        "wildSurge": [
+          1,
+          1
+        ]
+      },
+      "text": "<p>You and all creatures within 30ft. take double damage from one damage type for 1 minute (roll 1d8, 1=slashing, 2=piercing, 3=bludgeoning, 4=fire, 5=cold, 6=electricity, 7=acid, 8=sonic).</p>",
+      "polarity": "negative",
+      "pick": [
+        "damageType"
+      ]
+    },
+    {
+      "id": "ws-vulnerability",
+      "name": "Vulnerability",
+      "tables": {
+        "wildSurge": [
+          2,
+          2
+        ]
+      },
+      "text": "<p>You take double damage from one damage type for 1 minute (roll 1d8, 1=slashing, 2=piercing, 3=bludgeoning, 4=fire, 5=cold, 6=electricity, 7=acid, 8=sonic).</p>",
+      "polarity": "negative",
+      "pick": [
+        "damageType"
+      ]
+    },
+    {
+      "id": "ws-shared-fragility",
+      "name": "Shared Fragility",
+      "tables": {
+        "wildSurge": [
+          3,
+          3
+        ]
+      },
+      "text": "<p>You and all creatures within 30ft. take double damage from all sources for 1 minute.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-fragility",
+      "name": "Fragility",
+      "tables": {
+        "wildSurge": [
+          4,
+          4
+        ]
+      },
+      "text": "<p>You take double damage from all sources for 1 minute.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-angry-modron",
+      "name": "Angry Modron",
+      "tables": {
+        "wildSurge": [
+          5,
+          5
+        ]
+      },
+      "text": "<p>A modron is summoned to a random unoccupied space within 30 ft. of you. They will likely not be happy about this.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-astral-detour",
+      "name": "Astral Detour",
+      "tables": {
+        "wildSurge": [
+          6,
+          6
+        ]
+      },
+      "text": "<p>You are teleported to the Astral Plane for 1d4 rounds before returning to your previous position (or closest unoccupied space to it).</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-potted-plant",
+      "name": "Potted Plant",
+      "tables": {
+        "wildSurge": [
+          7,
+          7
+        ]
+      },
+      "text": "<p>You are polymorphed into a potted plant (including a pot) for one round. You are paralyzed, blind, deaf, and have AC 5 in this form.</p>",
+      "polarity": "negative",
+      "conditions": [
+        {
+          "id": "paralyzed",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        },
+        {
+          "id": "blind",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        },
+        {
+          "id": "deaf",
+          "duration": {
+            "value": 1,
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ws-bubble-speech",
+      "name": "Bubble Speech",
+      "tables": {
+        "wildSurge": [
+          8,
+          8
+        ]
+      },
+      "text": "<p>You cannot speak for 1 minute. Any attempt to do so ejects pink bubbles from your mouth that float about you. If popped, each bubble releases a random word.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-burning-touch",
+      "name": "Burning Touch",
+      "tables": {
+        "wildSurge": [
+          9,
+          9
+        ]
+      },
+      "text": "<p>Over next minute, any unoccupied mundane object you touch bursts into magical flames. You are not immune to the flames, taking 1d6 damage each round you are in contact with one of these items. The effect on any given item ends one round after you stop touching it (though flammable items continue to burn on their own). Items you hold are not occupied for the purposes of this spell. This effect excludes your worn items.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-shouting",
+      "name": "Shouting",
+      "tables": {
+        "wildSurge": [
+          10,
+          10
+        ]
+      },
+      "text": "<p>All of your speech is at a full volume shout for 1 minute.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-sudden-phobia",
+      "name": "Sudden Phobia",
+      "tables": {
+        "wildSurge": [
+          11,
+          11
+        ]
+      },
+      "text": "<p>You gain a phobia of the nearest hostile creature type for 1 hour.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-mass-invisibility",
+      "name": "Mass Invisibility",
+      "tables": {
+        "wildSurge": [
+          12,
+          12
+        ]
+      },
+      "text": "<p>Every creature within 30 ft. of you gains invisibility for 1 minute, as the spell (excluding you).</p>",
+      "polarity": "negative",
+      "area": true,
+      "conditions": [
+        {
+          "id": "invisible",
+          "duration": {
+            "value": 1,
+            "units": "minute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ws-mass-improved-invisibility",
+      "name": "Mass Improved Invisibility",
+      "tables": {
+        "wildSurge": [
+          13,
+          13
+        ]
+      },
+      "text": "<p>Every creature within 30 ft. of you gains invisibility for 1 minute, as the spell improved invisibility (excluding you).</p>",
+      "polarity": "negative",
+      "area": true,
+      "conditions": [
+        {
+          "id": "invisible",
+          "duration": {
+            "value": 1,
+            "units": "minute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ws-height-change",
+      "name": "Height Change",
+      "tables": {
+        "wildSurge": [
+          14,
+          14
+        ]
+      },
+      "text": "<p>Roll 1d8: grow that many inches if even, shrink if odd. This effect is permanent until dispelled (DC 15).</p>",
+      "polarity": "neutral",
+      "pick": [
+        "heightChange"
+      ]
+    },
+    {
+      "id": "ws-alcohol-immunity",
+      "name": "Alcohol Immunity",
+      "tables": {
+        "wildSurge": [
+          15,
+          15
+        ]
+      },
+      "text": "<p>You become immune to the effects of alcohol for 5d6 days.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-hair-loss",
+      "name": "Hair Loss",
+      "tables": {
+        "wildSurge": [
+          16,
+          16
+        ]
+      },
+      "text": "<p>All of your hair falls out. It grows back to its original length over the course of 24 hours.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-daylight",
+      "name": "Daylight",
+      "tables": {
+        "wildSurge": [
+          17,
+          17
+        ]
+      },
+      "text": "<p>You emit light as from a Daylight spell for 1 minute.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-butterflies-and-petals",
+      "name": "Butterflies and Petals",
+      "tables": {
+        "wildSurge": [
+          18,
+          18
+        ]
+      },
+      "text": "<p>Illusory butterflies and flower petals flutter in the air around you within 10 feet for 1 minute</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-random-flight",
+      "name": "Random Flight",
+      "tables": {
+        "wildSurge": [
+          19,
+          19
+        ]
+      },
+      "text": "<p>A random creature within 30 ft. of you gains the effects of the Fly spell as though cast by you.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-misfortune",
+      "name": "Misfortune",
+      "tables": {
+        "wildSurge": [
+          20,
+          20
+        ]
+      },
+      "text": "<p>All your d20 rolls are rolled with disadvantage for 1 minute.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-pink-hair",
+      "name": "Pink Hair",
+      "tables": {
+        "wildSurge": [
+          21,
+          21
+        ]
+      },
+      "text": "<p>Your natural hair color becomes bright pink. This effect is permanent until dispelled (DC 20).</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-clay-tomb",
+      "name": "Clay Tomb",
+      "tables": {
+        "wildSurge": [
+          22,
+          22
+        ]
+      },
+      "text": "<p>You are encased in a 10' block of packed natural clay. A 5' diameter pocket within contains you, including 10 minutes worth of air. Nearby creatures are pushed aside to the nearest open space as the block forms.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-iron-fists",
+      "name": "Iron Fists",
+      "tables": {
+        "wildSurge": [
+          23,
+          23
+        ]
+      },
+      "text": "<p>Your hands become iron fists for 1 minute. You gain a +8 enhancement bonus to strength, your fists deal 1d6 damage, and you are considered armed, but you cannot otherwise use your hands. Anything you are holding is dropped as this takes effect.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-narrator",
+      "name": "Narrator",
+      "tables": {
+        "wildSurge": [
+          24,
+          24
+        ]
+      },
+      "text": "<p>A loud voice narrates your thoughts and actions for the next minute. Hearing the noise has a base perception of -10, and understanding it a base perception of -5.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-brief-beast-speech",
+      "name": "Brief Beast Speech",
+      "tables": {
+        "wildSurge": [
+          25,
+          25
+        ]
+      },
+      "text": "<p>You gain the effects of speak with animals for 1 minute. All animals have an undying enmity to you for the duration</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-beast-speech",
+      "name": "Beast Speech",
+      "tables": {
+        "wildSurge": [
+          26,
+          26
+        ]
+      },
+      "text": "<p>You gain the effects of speak with animals for 1 hour. All animals have an undying enmity to you for the duration</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-cursed-touch",
+      "name": "Cursed Touch",
+      "tables": {
+        "wildSurge": [
+          27,
+          27
+        ]
+      },
+      "text": "<p>You cast Bestow curse (as spell) on the next ally you touch.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-flatulence",
+      "name": "Flatulence",
+      "tables": {
+        "wildSurge": [
+          28,
+          28
+        ]
+      },
+      "text": "<p>A massive fart emanates from you (DC -10 perception). Creatures within 20 ft. (including you) must make a DC 12 Fort save or become nauseated for 1 round.</p>",
+      "polarity": "negative",
+      "area": true,
+      "save": {
+        "type": "fort",
+        "dc": 12
+      },
+      "onFail": {
+        "conditions": [
+          {
+            "id": "nauseated",
+            "duration": {
+              "value": 1,
+              "units": "round"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws-foes-healed",
+      "name": "Foes Healed",
+      "tables": {
+        "wildSurge": [
+          29,
+          29
+        ]
+      },
+      "text": "<p>A burst of positive energy emanates from you, healing all foes within 30 ft. for 3d10 hit points.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-grass-growth",
+      "name": "Grass Growth",
+      "tables": {
+        "wildSurge": [
+          30,
+          30
+        ]
+      },
+      "text": "<p>Grass grows in 30 ft radius around you. Previously existing grass grows to 10x its normal height.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-shifting-gravity",
+      "name": "Shifting Gravity",
+      "tables": {
+        "wildSurge": [
+          31,
+          31
+        ]
+      },
+      "text": "<p>Gravity shifts in 40' cube centered on you. Roll d6 for direction each round (initial roll cannot be 'down'), lasts 2d4+1 rounds.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-spontaneous-reincarnation",
+      "name": "Spontaneous Reincarnation",
+      "tables": {
+        "wildSurge": [
+          32,
+          32
+        ]
+      },
+      "text": "<p>Spontaneously reincarnate the nearest corpse or undead within 60 ft. of you, as the spell. Corpses are selected first, then undead if no corpses available. Spell resistance and legendary resistance can prevent it. If so prevented, select the next nearest target until someone is reincarnated or all eligible targets resist it.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-foes-gathered",
+      "name": "Foes Gathered",
+      "tables": {
+        "wildSurge": [
+          33,
+          33
+        ]
+      },
+      "text": "<p>All foes within 100ft. are teleported adjacent to you (position determined by DM).</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-allies-polymorphed",
+      "name": "Allies Polymorphed",
+      "tables": {
+        "wildSurge": [
+          34,
+          34
+        ]
+      },
+      "text": "<p>Baleful polymorph on all allies within 60 ft. (DC 20 Fortitude save to negate). Lasts 1 minute.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-random-poison",
+      "name": "Random Poison",
+      "tables": {
+        "wildSurge": [
+          35,
+          35
+        ]
+      },
+      "text": "<p>Afflicted with a random poison - automatically fail first save.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-spells-lost",
+      "name": "Spells Lost",
+      "tables": {
+        "wildSurge": [
+          36,
+          36
+        ]
+      },
+      "text": "<p>Lose all remaining spells and spell slots for the day.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-truth-bound",
+      "name": "Truth Bound",
+      "tables": {
+        "wildSurge": [
+          37,
+          37
+        ]
+      },
+      "text": "<p>You cannot lie for 10 minutes, and must make a DC 15 Will save to avoid answering any question (you do not need to make additional saves for the same question).</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-lie-bound",
+      "name": "Lie Bound",
+      "tables": {
+        "wildSurge": [
+          38,
+          38
+        ]
+      },
+      "text": "<p>You cannot tell the truth for 10 minutes, and must make a DC 15 Will save to avoid answering any question directed at you (you do not need to make additional saves for the same question).</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-silenced",
+      "name": "Silenced",
+      "tables": {
+        "wildSurge": [
+          39,
+          39
+        ]
+      },
+      "text": "<p>You cannot speak for 10 minutes (aloud or telepathically)</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-random-polymorph",
+      "name": "Random Polymorph",
+      "tables": {
+        "wildSurge": [
+          40,
+          40
+        ]
+      },
+      "text": "<p>You are polymorphed for 3d6 rounds. DC 20 Fort to resist. roll 1d10: 1=Gorilla, 2=Deer, 3=Bear, 4=Mouse, 5=Fish, 6=Chicken, 7=Hawk, 8=Dire Bear, 9=Adult Red Dragon, 10=Stone statue of yourself. If not enough space, str. check to break or considered pinned for the duration.</p>",
+      "polarity": "negative",
+      "pick": [
+        "polymorphForm"
+      ]
+    },
+    {
+      "id": "ws-petrified",
+      "name": "Petrified",
+      "tables": {
+        "wildSurge": [
+          41,
+          41
+        ]
+      },
+      "text": "<p>You are affected by flesh to stone (no save, lasts con modifier days, min 1).</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-random-swap",
+      "name": "Random Swap",
+      "tables": {
+        "wildSurge": [
+          42,
+          42
+        ]
+      },
+      "text": "<p>Switch places with a random creature within 100 ft. All clothing, equipment, and held items do not switch with either of you.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-name-blindness",
+      "name": "Name Blindness",
+      "tables": {
+        "wildSurge": [
+          43,
+          43
+        ]
+      },
+      "text": "<p>You forget all people's names (given names, not races/etc). Each time a name is spoken aloud to you or you read a written name, you regain memory of that name.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-golden-words",
+      "name": "Golden Words",
+      "tables": {
+        "wildSurge": [
+          44,
+          44
+        ]
+      },
+      "text": "<p>The next time you or any of the targets of your spell (if any) try to speak, they spit out 1d100 gold pieces instead.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-lycanthropic-frenzy",
+      "name": "Lycanthropic Frenzy",
+      "tables": {
+        "wildSurge": [
+          45,
+          45
+        ]
+      },
+      "text": "<p>You immediately shift to a random hybrid lycanthropic form for 1 hour, losing control of yourself for the duration.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-wild-magic-zone",
+      "name": "Wild Magic Zone",
+      "tables": {
+        "wildSurge": [
+          46,
+          46
+        ]
+      },
+      "text": "<p>A permanent wild magic zone appears centered on you. Radius is 100 ft. per caster level.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-dead-magic-zone",
+      "name": "Dead Magic Zone",
+      "tables": {
+        "wildSurge": [
+          47,
+          47
+        ]
+      },
+      "text": "<p>A permanent dead magic zone appears centered on you. Radius is 10 ft. per caster level.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-planar-swap",
+      "name": "Planar Swap",
+      "tables": {
+        "wildSurge": [
+          48,
+          48
+        ]
+      },
+      "text": "<p>A 10 ft. radius sphere centered on you switches with an equal sized area from another random plane (creatures stay, only environment switches). Switched section is severed from the host plane and normalizes over the course of a minute</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-withering",
+      "name": "Withering",
+      "tables": {
+        "wildSurge": [
+          49,
+          49
+        ]
+      },
+      "text": "<p>All non-sentient plant life within 10 ft. per level of the caster dies.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-great-withering",
+      "name": "Great Withering",
+      "tables": {
+        "wildSurge": [
+          50,
+          50
+        ]
+      },
+      "text": "<p>All non-sentient plant life within 100 ft. per level of the caster dies.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-ghost",
+      "name": "Ghost",
+      "tables": {
+        "wildSurge": [
+          51,
+          51
+        ]
+      },
+      "text": "<p>The nearest dead sentient being is brought back as a ghost to haunt the area.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-wild-die",
+      "name": "Wild Die",
+      "tables": {
+        "wildSurge": [
+          52,
+          52
+        ]
+      },
+      "text": "<p>You gain a wild die - roll 1d20 every time a spell is cast, adding 1 for each time it has been rolled before. On a 20 or higher, trigger a wild surge instead of casting the intended spell (spell slot is still used) and remove the die.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-wandering-monster",
+      "name": "Wandering Monster",
+      "tables": {
+        "wildSurge": [
+          53,
+          53
+        ]
+      },
+      "text": "<p>A random monster appears from the summon monster list (roll 1d6 + 3 for spell level) adjacent to you. It is not a summoned creature, but permanent and brought here from its native place. This effect has no bearing on its hostility towards you.</p>",
+      "polarity": "negative",
+      "pick": [
+        "summonLevel"
+      ]
+    },
+    {
+      "id": "ws-heavy-rain",
+      "name": "Heavy Rain",
+      "tables": {
+        "wildSurge": [
+          54,
+          54
+        ]
+      },
+      "text": "<p>Heavy rain falls for 3 rounds in a 60 ft. radius centered on you.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-skin-color",
+      "name": "Skin Color",
+      "tables": {
+        "wildSurge": [
+          55,
+          55
+        ]
+      },
+      "text": "<p>Your skin changes color for 5 days.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-lead-touch",
+      "name": "Lead Touch",
+      "tables": {
+        "wildSurge": [
+          56,
+          56
+        ]
+      },
+      "text": "<p>The next mundane item you touch turns to lead.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-random-spell",
+      "name": "Random Spell",
+      "tables": {
+        "wildSurge": [
+          57,
+          57
+        ]
+      },
+      "text": "<p>The effects of a random spell manifest as though cast by you. If this surge was triggered by a spellcasting attempt, the spell is of the same level and school as the triggering spell. Otherwise, roll 1d8-1 to determine level and roll randomly within that level. For all purposes (except the actual act of casting it) the spell is treated as though you just cast it. Decisions that need to be made for the spell (such as choosing targets) are made randomly.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-damage-immunity",
+      "name": "Damage Immunity",
+      "tables": {
+        "wildSurge": [
+          58,
+          58
+        ]
+      },
+      "text": "<p>You gain immunity to one damage type for 1 minute (roll 1d8, 1=slashing, 2=piercing, 3=bludgeoning, 4=fire, 5=cold, 6=electricity, 7=acid, 8=sonic).</p>",
+      "polarity": "positive",
+      "pick": [
+        "damageType"
+      ]
+    },
+    {
+      "id": "ws-dr-15",
+      "name": "DR 15",
+      "tables": {
+        "wildSurge": [
+          59,
+          59
+        ]
+      },
+      "text": "<p>You gain DR 15/- for 1 minute</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-truesight",
+      "name": "Truesight",
+      "tables": {
+        "wildSurge": [
+          60,
+          60
+        ]
+      },
+      "text": "<p>You gain Truesight for 1 minute</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-weakened-spell",
+      "name": "Weakened Spell",
+      "tables": {
+        "wildSurge": [
+          61,
+          61
+        ]
+      },
+      "text": "<p>All saving throws for the next spell you cast within one minute are made with advantage.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-weakened-spells",
+      "name": "Weakened Spells",
+      "tables": {
+        "wildSurge": [
+          62,
+          62
+        ]
+      },
+      "text": "<p>All saving throws for any spell you cast within one minute are made with advantage.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-potent-spell",
+      "name": "Potent Spell",
+      "tables": {
+        "wildSurge": [
+          63,
+          63
+        ]
+      },
+      "text": "<p>All saving throws for the next spell you cast within one minute are made with disadvantage.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-potent-spells",
+      "name": "Potent Spells",
+      "tables": {
+        "wildSurge": [
+          64,
+          64
+        ]
+      },
+      "text": "<p>All saving throws for any spell you cast within one minute are made with disadvantage.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-dr-10",
+      "name": "DR 10",
+      "tables": {
+        "wildSurge": [
+          65,
+          65
+        ]
+      },
+      "text": "<p>You gain DR 10/- for 1 minute</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-dr-5",
+      "name": "DR 5",
+      "tables": {
+        "wildSurge": [
+          66,
+          66
+        ]
+      },
+      "text": "<p>You gain DR 5/- for 1 minute</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-reincarnation-pact",
+      "name": "Reincarnation Pact",
+      "tables": {
+        "wildSurge": [
+          67,
+          67
+        ]
+      },
+      "text": "<p>If you die at any point within the next month, you are immediately reincarnated as per the Reincarnate spell.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-quickened-moment",
+      "name": "Quickened Moment",
+      "tables": {
+        "wildSurge": [
+          68,
+          68
+        ]
+      },
+      "text": "<p>All spells you cast with a standard action casting time are instead cast as a swift action for one round.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-quickened-minute",
+      "name": "Quickened Minute",
+      "tables": {
+        "wildSurge": [
+          69,
+          69
+        ]
+      },
+      "text": "<p>All spells you cast with a standard action casting time are instead cast as a swift action for one minute.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-maximized-spell",
+      "name": "Maximized Spell",
+      "tables": {
+        "wildSurge": [
+          70,
+          70
+        ]
+      },
+      "text": "<p>The next spell you cast within one minute that includes damage dice gains the maximize metamagic effect.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-fortune",
+      "name": "Fortune",
+      "tables": {
+        "wildSurge": [
+          71,
+          71
+        ]
+      },
+      "text": "<p>All your d20 rolls are rolled with advantage for 1 minute.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-exploding-double",
+      "name": "Exploding Double",
+      "tables": {
+        "wildSurge": [
+          72,
+          72
+        ]
+      },
+      "text": "<p>An Illusory copy of you appears in a random square 10 ft. away. At the end of your next turn, it runs to the target and explodes, dealing 1d10 force dmg per your caster level in a 5 ft. radius. If no foe can be found, it runs to you.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-corpse-talk",
+      "name": "Corpse Talk",
+      "tables": {
+        "wildSurge": [
+          73,
+          73
+        ]
+      },
+      "text": "<p>You impart the effects of the Speak With Dead spell on any corpse you touch for the next hour. You can ask each corpse two questions as per the spell, after which they can converse with you as they would have in life for one minute before the effect ends on them.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-healing-burst",
+      "name": "Healing Burst",
+      "tables": {
+        "wildSurge": [
+          74,
+          74
+        ]
+      },
+      "text": "<p>A burst of positive energy emanates from you, healing all allies within 30 ft. for 3d10 hit points, including you.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-goo-spray",
+      "name": "Goo Spray",
+      "tables": {
+        "wildSurge": [
+          75,
+          75
+        ]
+      },
+      "text": "<p>Viscous goo sprays out from you in a 60 ft. cone in the direction of your choice. Roll 1d10 to determine consistency: 1-2 honey (DC 12 Reflex save or entangled), 3-4 alchemist fire (immediately ignites, DC 15 Reflex save or 5d6 damage and catch fire - full round action to extinguish), 5-6 aboleth mucus (DC 18 Reflex save to gain a +5 on Fortitude save), 7-8 black pudding (DC 20 Reflex save or take damage from slam attack, pudding lands just within the maximum range of the cone), 9 positive energy, 10 negative energy (see Planar Traits, treat each as minor-dominant plane exposure). Each effect (except the pudding) continues until 2 full-round actions are spent to remove the goo.</p>",
+      "polarity": "positive",
+      "pick": [
+        "goo"
+      ]
+    },
+    {
+      "id": "ws-frozen-time",
+      "name": "Frozen Time",
+      "tables": {
+        "wildSurge": [
+          76,
+          76
+        ]
+      },
+      "text": "<p>Time stops for 5 rounds. Everyone within 60 ft. of you perceives the stoppage, but cannot take any action that is not purely mental. This effect follows all other limitations of the Time Stop spell.</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-foes-polymorphed",
+      "name": "Foes Polymorphed",
+      "tables": {
+        "wildSurge": [
+          77,
+          77
+        ]
+      },
+      "text": "<p>Baleful polymorph on all foes within 60 ft. (DC 20 Fortitude save to negate). Lasts 1 minute.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-potion-rain",
+      "name": "Potion Rain",
+      "tables": {
+        "wildSurge": [
+          78,
+          78
+        ]
+      },
+      "text": "<p>A 20 ft. radius cloud appears over you for 2d6 rounds. Each round, the rain changes to a random potion, affecting everyone below as though they drank it.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-spell-immunity",
+      "name": "Spell Immunity",
+      "tables": {
+        "wildSurge": [
+          79,
+          79
+        ]
+      },
+      "text": "<p>You gain total spell immunity for 24 hours, beneficial and harmful. Active effects are suppressed, you cannot cast or use SLAs, and are unaffected by any magical effects, such as wall of force</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-statue-decoy",
+      "name": "Statue Decoy",
+      "tables": {
+        "wildSurge": [
+          80,
+          80
+        ]
+      },
+      "text": "<p>A stone statue of you in your current state takes your place while at the same time you are teleported 5 ft. and granted improved invisibility for 2d6 rounds. The statue is permanent.</p>",
+      "polarity": "positive",
+      "conditions": [
+        {
+          "id": "invisible",
+          "duration": {
+            "value": "2d6",
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ws-loyal-beast",
+      "name": "Loyal Beast",
+      "tables": {
+        "wildSurge": [
+          81,
+          81
+        ]
+      },
+      "text": "<p>The nearest creature to you with 1-2 intelligence becomes permanently and completely loyal to you until you release it or cause direct harm to it.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-revelation",
+      "name": "Revelation",
+      "tables": {
+        "wildSurge": [
+          82,
+          82
+        ]
+      },
+      "text": "<p>You are filled with a sudden, life altering revelation. You are stunned 1d4 rounds (no save). Gain a permanent +1 inherent Wisdom bonus for each round stunned. If you already have a permanent inherent wisdom bonus, instead increase it by this amount, to a maximum of +5.</p>",
+      "polarity": "positive",
+      "conditions": [
+        {
+          "id": "stunned",
+          "duration": {
+            "value": "1d4",
+            "units": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ws-surge-of-might",
+      "name": "Surge of Might",
+      "tables": {
+        "wildSurge": [
+          83,
+          83
+        ]
+      },
+      "text": "<p>Gain a +4 enhancement bonus to all attributes for 5 minutes.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-stoneskin",
+      "name": "Stoneskin",
+      "tables": {
+        "wildSurge": [
+          84,
+          84
+        ]
+      },
+      "text": "<p>You gain the effects of a stoneskin spell, but your speed is halved for the duration.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-enlarge-ally",
+      "name": "Enlarge Ally",
+      "tables": {
+        "wildSurge": [
+          85,
+          85
+        ]
+      },
+      "text": "<p>The closest ally to you gains the effects of an Enlarge Person spell as though you cast it. Roll 1d6. On a 5 or 6, the effect is permanent until dispelled.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-gem-spray",
+      "name": "Gem Spray",
+      "tables": {
+        "wildSurge": [
+          86,
+          86
+        ]
+      },
+      "text": "<p>10d10 gems shoot in a 30 ft. line, dealing 5d6 damage to any in their path; each target after the first rolls one fewer die (Reflex save for half, as the spell cast). Roll 1d10 to determine how much each gem is worth (1-2=1gp, 3-4=10gp, 5-6=100gp, 7-8=250gp, 9=500gp, 10=1,000gp).</p>",
+      "polarity": "positive",
+      "area": true,
+      "damage": [
+        {
+          "formula": "5d6",
+          "type": "untyped"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "ws-restored-slots",
+      "name": "Restored Slots",
+      "tables": {
+        "wildSurge": [
+          87,
+          87
+        ]
+      },
+      "text": "<p>Regain all expended spell slots.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-lightning-arcs",
+      "name": "Lightning Arcs",
+      "tables": {
+        "wildSurge": [
+          88,
+          88
+        ]
+      },
+      "text": "<p>Up to 3 creatures within close range take 1d10 lightning damage per caster level (Reflex half, save as the spell cast).</p>",
+      "polarity": "positive",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@cl)d10",
+          "type": "electric"
+        }
+      ],
+      "save": {
+        "type": "ref",
+        "dc": "spell"
+      }
+    },
+    {
+      "id": "ws-teleport",
+      "name": "Teleport",
+      "tables": {
+        "wildSurge": [
+          89,
+          89
+        ]
+      },
+      "text": "<p>You teleport up to 60 ft. to a location you can occupy within your line of sight.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-time-freeze",
+      "name": "Time Freeze",
+      "tables": {
+        "wildSurge": [
+          90,
+          90
+        ]
+      },
+      "text": "<p>Time freezes around you for 1 round (gain 1 full-round action as Time Stop).</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-life-drain",
+      "name": "Life Drain",
+      "tables": {
+        "wildSurge": [
+          91,
+          91
+        ]
+      },
+      "text": "<p>Every creature within 30 ft. of you takes 1d10 negative energy damage per spell level. Gain hit points equal to the total damage dealt (undead healed by the spell are counted as negative damage).</p>",
+      "polarity": "positive",
+      "area": true,
+      "damage": [
+        {
+          "formula": "(@sl)d10",
+          "type": "negative"
+        }
+      ]
+    },
+    {
+      "id": "ws-golden-touch",
+      "name": "Golden Touch",
+      "tables": {
+        "wildSurge": [
+          92,
+          92
+        ]
+      },
+      "text": "<p>The next mundane item you touch turns to gold.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-minor-enchantment",
+      "name": "Minor Enchantment",
+      "tables": {
+        "wildSurge": [
+          93,
+          93
+        ]
+      },
+      "text": "<p>A random mundane item in your possession gains a random minor enchantment.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-medium-enchantment",
+      "name": "Medium Enchantment",
+      "tables": {
+        "wildSurge": [
+          94,
+          94
+        ]
+      },
+      "text": "<p>A random mundane item in your possession gains a random medium enchantment.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-major-enchantment",
+      "name": "Major Enchantment",
+      "tables": {
+        "wildSurge": [
+          95,
+          95
+        ]
+      },
+      "text": "<p>A random mundane item in your possession gains a random major enchantment.</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-shared-immunity",
+      "name": "Shared Immunity",
+      "tables": {
+        "wildSurge": [
+          96,
+          96
+        ]
+      },
+      "text": "<p>You and all creatures within 30ft. gain immunity to one damage type for 1 minute (roll 1d8, 1=slashing, 2=piercing, 3=bludgeoning, 4=fire, 5=cold, 6=electricity, 7=acid, 8=sonic).</p>",
+      "polarity": "positive",
+      "pick": [
+        "damageType"
+      ]
+    },
+    {
+      "id": "ws-blinding-images",
+      "name": "Blinding Images",
+      "tables": {
+        "wildSurge": [
+          97,
+          97
+        ]
+      },
+      "text": "<p>1d4 Illusory duplicates appear around you (as Mirror Image). Each time an image is struck, it explodes in a flash of light that blinds the creature that struck it for 1 round (DC 15 Reflex Save negates).</p>",
+      "polarity": "positive"
+    },
+    {
+      "id": "ws-gravity-well",
+      "name": "Gravity Well",
+      "tables": {
+        "wildSurge": [
+          98,
+          98
+        ]
+      },
+      "text": "<p>Gravity in a 30 ft. radius around you shifts to center on you, causing everything in the area to fall towards you for 1 round.</p>",
+      "polarity": "negative"
+    },
+    {
+      "id": "ws-chaotic-energy",
+      "name": "Chaotic Energy",
+      "tables": {
+        "wildSurge": [
+          99,
+          99
+        ]
+      },
+      "text": "<p>For 1 minute, any spell cast within 60 ft. of you that deals an energy type of damage is randomized (1d8, 1=fire, 2=cold, 3=sonic, 4=acid, 5=electricity, 6=force, 7=positive, 8=negative).</p>",
+      "polarity": "neutral"
+    },
+    {
+      "id": "ws-incorporeal",
+      "name": "Incorporeal",
+      "tables": {
+        "wildSurge": [
+          100,
+          100
+        ]
+      },
+      "text": "<p>All creatures within 30 ft. of you (including yourself) turn incorporeal for 1d6 rounds.</p>",
+      "polarity": "neutral"
+    }
+  ]
+}

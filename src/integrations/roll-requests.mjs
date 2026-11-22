@@ -100,6 +100,49 @@ export async function postFumbleDraw({
   return message;
 }
 
+/** Set on a wild surge REQUEST card: who, which table, and how its results route. */
+export const SURGE_DRAW_FLAG = "surgeDraw";
+
+/**
+ * Post the first d100 of a wild surge (WILD-SURGE.md, phase 2). Same shape and same reasoning as
+ * `postFumbleDraw`: the caster's player clicks to roll, and the result is picked up later from the
+ * global rollComplete hook through a flag on the card, so a GM reload in between loses nothing.
+ * Only this first die is the player's; any chain draws and sub-rolls are rolled when it lands.
+ *
+ * @param {object} opts
+ * @param {TokenDocument} opts.token     the caster, whose player rolls
+ * @param {object[]} opts.resultTable    from catalog.surgeResultTable()
+ * @param {string} opts.flavor
+ * @param {object} opts.draw             stored as the flag: { tableKey, routing, caster, target }
+ * @returns {Promise<ChatMessage|null>}
+ */
+export async function postSurgeDraw({ token, resultTable, flavor, draw }) {
+  if (!available()) {
+    ui.notifications.warn(`${MODULE_ID}: pf1-roll-requests is not active; cannot post the wild surge.`);
+    return null;
+  }
+  if (!game.user.isGM) {
+    console.error(`${MODULE_ID} | roll-requests: postSurgeDraw must run GM-side`);
+    return null;
+  }
+
+  const message = await game.pf1RollRequests.createRequest({
+    type: "dice",
+    key: "1d100",
+    mode: "targeted",
+    flavor,
+    targetedActors: [{ id: token.id }],
+    autoRoll: false,
+    resultTable,
+    // No `showTable`, as with fumbles: a hundred rows spoil ninety-nine surges.
+    showResults: true,
+  });
+  if (!message) return null;
+
+  await message.setFlag(MODULE_ID, SURGE_DRAW_FLAG, draw);
+  return message;
+}
+
 /** Pull the single rolled total off a targeted request card's result payload. */
 export function totalFromResult(result) {
   return typeof result?.total === "number" ? result.total : null;

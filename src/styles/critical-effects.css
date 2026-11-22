@@ -124,6 +124,155 @@
   font-size: var(--font-size-14, 14px);
 }
 
+/* --- wild surge result block (WILD-SURGE.md) --------------------------------
+ *
+ * The fumble block's look in a violet accent, holding one or more results. A chain's draws indent
+ * under the entry that made them; `--ce-surge-depth` is set per node by the renderer.
+ */
+
+.ce-surge-result {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border-light-tertiary, #7a7971);
+  border-left: 3px solid #5e3a8c;
+  border-radius: 3px;
+  background: rgba(94, 58, 140, 0.07);
+}
+
+/* Wild magic on a spell's card (a zone or a buff): the caster level check and the surge offer. */
+.ce-wild-magic {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border-light-tertiary, #7a7971);
+  border-left: 3px solid #5e3a8c;
+  border-radius: 3px;
+  background: rgba(94, 58, 140, 0.07);
+}
+
+.ce-wild-magic .ce-wild-magic-head {
+  font-weight: bold;
+}
+
+.ce-wild-magic .ce-wild-magic-line.is-failed {
+  color: #8b1e1e;
+  font-weight: bold;
+}
+
+.ce-wild-magic .ce-wild-magic-buttons:empty,
+.ce-wild-magic .ce-wild-magic-slot:empty {
+  display: none;
+}
+
+/* Instead of the spell, or in addition to it: a line on the surge result, with the GM's flip. */
+.ce-surge-result .ce-surge-resolution {
+  margin-top: 2px;
+  font-size: 0.9em;
+}
+
+.ce-surge-result .ce-surge-resolution.is-instead {
+  color: #8b1e1e;
+  font-weight: bold;
+}
+
+.ce-surge-result .ce-surge-resolution .ce-surge-resolution-flip {
+  margin-left: 6px;
+  padding: 0 4px;
+  line-height: 1.4;
+  font-size: 0.85em;
+  width: auto;
+}
+
+/* A spell card whose surge came instead of the spell: a banner, and the spell's own parts dimmed.
+ * Dimmed only, never disabled (warn, don't block): the GM may rule otherwise. */
+.ce-spell-replaced > .ce-spell-replaced-banner {
+  margin: 2px 0 4px;
+  padding: 3px 6px;
+  border: 1px solid #5e3a8c;
+  border-radius: 3px;
+  background: rgba(94, 58, 140, 0.15);
+  font-weight: bold;
+}
+
+.ce-spell-replaced > :not(.ce-spell-replaced-banner):not(.ce-surge-result):not(.ce-wild-magic):not(.ce-fumble-result):not(.ce-crit-result) {
+  opacity: 0.5;
+}
+
+/* The luck reroll's mount on a spell fumble surge; collapses when the offer is gone. */
+.ce-surge-result .ce-surge-luck:empty {
+  display: none;
+}
+
+.ce-surge-result .ce-surge-node {
+  margin-top: 4px;
+  padding-left: calc(var(--ce-surge-depth, 0) * 12px);
+}
+
+.ce-surge-result .ce-surge-node + .ce-surge-node {
+  padding-top: 4px;
+  border-top: 1px dashed var(--color-border-light-tertiary, #7a7971);
+}
+
+.ce-surge-result .ce-surge-node-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+}
+
+.ce-surge-result .ce-surge-roll {
+  flex: none;
+  font-size: var(--font-size-11, 11px);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.ce-surge-result .ce-surge-node-head .ce-fumble-name {
+  margin-top: 0;
+}
+
+.ce-surge-result .ce-surge-chain .ce-fumble-name {
+  font-size: var(--font-size-13, 13px);
+  font-style: italic;
+}
+
+.ce-surge-result .ce-surge-picks {
+  margin-top: 3px;
+  font-size: var(--font-size-12, 12px);
+}
+
+.ce-surge-result .ce-surge-pick-roll {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.ce-surge-result .ce-surge-recipient {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-top: 4px;
+  font-size: var(--font-size-12, 12px);
+  font-weight: bold;
+}
+
+.ce-surge-result .ce-surge-recipient > i {
+  opacity: 0.7;
+}
+
+.ce-surge-result .ce-surge-polarity {
+  font-weight: normal;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.ce-surge-result .ce-surge-recipient .ce-surge-swap {
+  flex: none;
+  width: auto;
+  margin-left: auto;
+  padding: 0 6px;
+  line-height: 20px;
+  font-weight: normal;
+}
+
 /* --- an effect's own content on the card ---------------------------------
  *
  * Since v5 the entry carries its prose rather than pointing at a journal, so these three blocks

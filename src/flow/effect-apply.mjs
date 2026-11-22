@@ -108,7 +108,10 @@ export async function offerApplyButtons(
     const what = buffs.length
       ? `Apply ${buffs[0]}${buffs.length > 1 ? ` +${buffs.length - 1}` : ""}`
       : `Apply ${describeConditions(conditions)}`;
-    const aimed = execution.recipient === "defender" ? `${what} to Defender` : what;
+    const aimed =
+      execution.recipient === "defender" ? `${what} to Defender`
+      : execution.recipient === "selection" ? `${what} to Selected`
+      : what;
     const label = branched ? `${key === "saved" ? "Saved" : "Failed"} · ${aimed}` : aimed;
 
     descriptors.push({
@@ -167,8 +170,39 @@ function resolveDefender({ defenderTokenUuid }) {
   return recorded?.actor ?? game.user.targets.first()?.actor ?? null;
 }
 
+/**
+ * An area effect (a wild surge's burst or cone): conditions and buffs land on every token the
+ * clicker has selected, the same way a damage row on any card lands on the selection. No Weapon
+ * Stuck and no roll-bonuses retargeting: those are about one blow and one victim.
+ */
+async function applyToSelection(data) {
+  const actors = [...new Set((canvas.tokens?.controlled ?? []).map((t) => t.actor).filter(Boolean))];
+  if (!actors.length) {
+    ui.notifications.warn(`${MODULE_ID}: select the tokens in the area first.`);
+    return;
+  }
+  const api = buffDelivery();
+  for (const actor of actors) {
+    const applied = [...(await applyConditions(actor, data.conditions))];
+    for (const buffName of data.buffNames ?? []) {
+      if (!api?.applyBuffTo) {
+        ui.notifications.warn(`${MODULE_ID}: astora-mod's buff delivery is not available.`);
+        break;
+      }
+      const buff = await api.applyBuffTo(
+        actor,
+        { buffName, sourceActorId: data.sourceActorId ?? undefined, ...(Number.isFinite(data.saveDC) ? { saveDC: data.saveDC } : {}) },
+        { interactive: true }
+      );
+      if (buff) applied.push(buff.name);
+    }
+    if (applied.length) ui.notifications.info(`${MODULE_ID}: ${actor.name}: ${applied.join("; ")}.`);
+  }
+}
+
 async function applyEffect(descriptor) {
   const data = descriptor?.data ?? {};
+  if (data.recipient === "selection") return applyToSelection(data);
   const toDefender = data.recipient === "defender";
   const actor = toDefender ? resolveDefender(data) : resolveTarget(data);
   if (!actor) {
@@ -342,8 +376,10 @@ async function applyEffectDamage(event, message, getExecution) {
     return;
   }
   // The damage anchors are as much "using the result" as a card button is.
-  const block = anchor.closest(".ce-fumble-result, .ce-crit-result");
-  Hooks.callAll(BUTTON_USED_HOOK, { type: "apply-damage", mount: block ? `.${block.classList[0]}` : null }, message);
+  // A wild surge result names its own scope (one per drawn result), the older blocks by class.
+  const block = anchor.closest("[data-ce-scope], .ce-fumble-result, .ce-crit-result");
+  const scope = block?.dataset.ceScope ?? block?.classList[0] ?? null;
+  Hooks.callAll(BUTTON_USED_HOOK, { type: "apply-damage", mount: scope ? `.${scope}` : null }, message);
 }
 
 /**
