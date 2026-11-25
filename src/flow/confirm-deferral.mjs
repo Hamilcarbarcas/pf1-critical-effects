@@ -277,23 +277,41 @@ async function prompt(roll, message, record, title) {
 }
 
 /**
+ * Fired before each roll the card's button makes (the confirmation and each explosion), with
+ * `(actor, options, context)`. A listener may set `options.dice` to replace the d20, the way PF1's
+ * `pf1PreActorRoll*` hooks take `options.dice`; astora-mod's Lucky / Unlucky does. A die set here
+ * is spent on that one roll and does not prefill the next explosion.
+ * `context`: `{ message, index, explosion, fumble }`, `explosion` 0 for the confirmation itself.
+ */
+export const PRE_ROLL_HOOK = "pf1CriticalEffects.preRollConfirmation";
+/** Fired after each of those rolls is evaluated, with `(actor, roll, context)`. Not on a cancel. */
+export const ROLL_HOOK = "pf1CriticalEffects.rollConfirmation";
+
+/**
  * One confirmation: optional prompt, evaluate, animate.
  * @returns {Promise<{ roll: Roll, settings: object }|null>} null when the prompt was cancelled
  */
-async function rollOnce(message, record, rollData, { settings, skip, title, visibility }) {
-  let roll = buildRoll(record, rollData, settings);
+async function rollOnce(message, record, rollData, { settings, skip, title, visibility, actor, context }) {
+  const carried = settings.d20 ?? null;
+  const options = { dice: carried };
+  Hooks.callAll(PRE_ROLL_HOOK, actor, options, context);
+  const hookDice = options.dice && options.dice !== carried ? options.dice : null;
+
+  let roll = buildRoll(record, rollData, { ...settings, d20: options.dice });
   if (!skip) {
     roll = await prompt(roll, message, record, title);
     if (!roll) return null;
   }
 
   const next = settingsOf(roll);
+  if (hookDice && next.d20 === hookDice) next.d20 = carried;
   if (next.bonus) {
     roll.addBonus(next.bonus);
     delete roll.options.bonus;
   }
   await roll.evaluate();
   await animateRolls([roll], visibility);
+  Hooks.callAll(ROLL_HOOK, actor, roll, context);
   return { roll, settings: next };
 }
 
@@ -316,12 +334,16 @@ export async function rollConfirmation(message, index, { event = null, skipDialo
 
   IN_FLIGHT.add(key);
   try {
-    const rollData = cardActor(message)?.getRollData?.() ?? {};
+    const actor = cardActor(message);
+    const rollData = actor?.getRollData?.() ?? {};
     const flavor = game.i18n.localize("PF1.CriticalConfirmation");
     const visibility = { whisper: message.whisper?.length ? message.whisper : null, blind: message.blind };
-    const opts = { skip: skip ?? skipDialog(event), visibility };
+    const opts = { skip: skip ?? skipDialog(event), visibility, actor };
+    const context = (explosion) => ({ message, index, explosion, fumble: !!record.fumble });
 
-    const first = await rollOnce(message, record, rollData, { ...opts, settings: {}, title: flavor });
+    const first = await rollOnce(message, record, rollData, {
+      ...opts, settings: {}, title: flavor, context: context(0),
+    });
     if (!first) return null;
 
     // §9.2, "Explosions": count = confirmations that threatened. A cancelled prompt ends the chain.
@@ -335,6 +357,7 @@ export async function rollConfirmation(message, index, { event = null, skipDialo
           ...opts,
           settings: last.settings,
           title: `${flavor} (Explosion ${explosions})`,
+          context: context(explosions),
         });
         if (last) chain.push(last.roll);
       }

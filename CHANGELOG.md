@@ -195,6 +195,11 @@
   (One Eye)*, which is a different buff from *Permanently Blinded*.
 
 ### Fixed
+- **Luck works on deferred confirmations.** A Lucky or Unlucky buff now applies to a confirmation
+  rolled from the card's Roll button and is used up by it (it used to stay on and do nothing). Each
+  roll the button makes fires `pf1CriticalEffects.preRollConfirmation` (listeners may set
+  `options.dice`) and `pf1CriticalEffects.rollConfirmation`; a die set by a listener is not carried
+  into the explosion prompts.
 - **The bone buffs' actions work again.** *Set Bone* asks for the Heal check, and *Use Arm*, *Use
   Foot*, *Use Hand* and *Use Leg* roll the Fortitude save that turns the break into its Shattered
   buff on a failure. Both had been calling compendium macros that were no longer in the pack; they
