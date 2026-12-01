@@ -31,7 +31,7 @@ import * as stages from "./flow/stages.mjs";
 import { registerLethal, registerLethalQuickAction, promptLethalDraw, postLethalDraw, offerLethalButton, couldBeLethal } from "./flow/lethal.mjs";
 import { registerResolverQuickAction, openResolver } from "./flow/resolver-app.mjs";
 import { registerEffectApply, buffDelivery } from "./flow/effect-apply.mjs";
-import { registerWeaponStuck, releaseWeapon, blowDamage } from "./flow/weapon-stuck.mjs";
+import { registerWeaponStuck, releaseWeapon, blowDamage, pullOut, letGo, strengthCheck, PULL_DC } from "./flow/weapon-stuck.mjs";
 import { resolveExecution, attachExecution, hasMechanics } from "./flow/execution.mjs";
 import {
   registerDedicatedHealing,
@@ -192,8 +192,9 @@ Hooks.once("ready", async () => {
     effects: { resolveExecution, attachExecution, hasMechanics, buffDelivery },
 
     /* Weapon Stuck (§8.1). `releaseWeapon` is the console door for "it came out somehow" — the
-     * same path the card buttons take, so the removal damage fires from it too. */
-    weaponStuck: { release: releaseWeapon, blowDamage },
+     * same path the card buttons take, so the removal damage fires from it too. `pullOut`,
+     * `letGo`, `strengthCheck` and `PULL_DC` are what the buffs' own action scripts call. */
+    weaponStuck: { release: releaseWeapon, blowDamage, pullOut, letGo, strengthCheck, PULL_DC },
 
     // PF1 pipeline (§9) — deferring critical damage until it is chosen
     pipeline: { suppressionEnabled, rollDeferredCritDamage },

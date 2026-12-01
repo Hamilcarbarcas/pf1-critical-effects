@@ -122,8 +122,9 @@ export function blowDamage(message, attackIndex = 0) {
  * @param {Item|null} opts.stuck        the Weapon Stuck buff already delivered to the victim
  * @param {boolean} opts.held
  * @param {object[]} opts.damage        parts from `blowDamage`
+ * @param {string|null} opts.weaponId   the wielder's item that made the attack
  */
-export async function deliverWeaponStuck({ victim, wielder = null, stuck = null, held = false, damage = [] } = {}) {
+export async function deliverWeaponStuck({ victim, wielder = null, stuck = null, held = false, damage = [], weaponId = null } = {}) {
   if (!stuck) return;
 
   const api = buffDelivery();
@@ -159,7 +160,8 @@ export async function deliverWeaponStuck({ victim, wielder = null, stuck = null,
     delivered.push(lodged.name);
     // Each half knows the other. Uuids rather than ids: these are on different actors, and one of
     // them is very often an unlinked token.
-    await lodged.setFlag(MODULE_ID, STUCK_FLAG, { stuckUuid: stuck.uuid, victimUuid: victim?.uuid ?? null });
+    // `weaponId` names the item Let Go unequips and the attack warning watches for.
+    await lodged.setFlag(MODULE_ID, STUCK_FLAG, { stuckUuid: stuck.uuid, victimUuid: victim?.uuid ?? null, weaponId });
     await stuck.setFlag(MODULE_ID, `${STUCK_FLAG}.lodgedUuid`, lodged.uuid);
   }
 
@@ -234,43 +236,92 @@ async function pullFree(descriptor, { message }) {
     return;
   }
 
-  const result = await wielder.rollAbilityTest("str");
-  const total = result?.rolls?.[0]?.total ?? result?.total ?? null;
+  const total = await strengthCheck(wielder);
   if (total == null) return; // the roll dialog was dismissed — nothing has happened yet
 
-  if (total < 10) {
-    ui.notifications.info(`${MODULE_ID}: ${wielder.name} fails to pull the weapon free (${total} vs DC 10).`);
+  // The free attempt is spent whether or not it worked, so its button goes either way. Let Go stays
+  // after a failure: giving up the weapon is still on the table.
+  await removeButton(message, descriptor.id);
+
+  if (total < PULL_DC) {
+    ui.notifications.info(`${MODULE_ID}: ${wielder.name} fails to pull the weapon free (${total} vs DC ${PULL_DC}).`);
     return;
   }
 
   await releaseWeapon({ stuckUuid, lodgedUuid, by: wielder.name });
-  // The free attempt is spent whether or not it worked — but only a success ends the situation, so
-  // the buttons come off the card here rather than on a failure.
-  await removeButton(message, descriptor.id);
   for (const other of message.getFlag(MODULE_ID, "cardButtons") ?? []) {
     if (other.type === LET_GO && other.data?.lodgedUuid === lodgedUuid) await removeButton(message, other.id);
   }
 }
 
-/** Letting go leaves the weapon exactly where it is. Only the tether ends. */
-async function letGo(descriptor, { message }) {
-  const { lodgedUuid } = descriptor?.data ?? {};
-  const lodged = await fromUuid(lodgedUuid);
-  if (!lodged) return;
+/** Card button: the same as the buff's Let Go action. */
+async function letGoButton(descriptor, { message }) {
+  const lodged = await fromUuid(descriptor?.data?.lodgedUuid);
+  if (lodged) await letGo(lodged);
+  await removeButton(message, descriptor.id);
+}
 
+/** The DC of every attempt to pull the weapon out, from either side (§8.1). */
+export const PULL_DC = 10;
+
+/**
+ * Roll the Strength check for a pull, through the actor's own ability test so it animates and is
+ * whispered like any other. Resolves to the total, or null if the roll dialog was dismissed.
+ */
+export async function strengthCheck(actor) {
+  const result = await actor.rollAbilityTest("str");
+  const total = result?.rolls?.[0]?.total ?? result?.total;
+  return Number.isFinite(total) ? total : null;
+}
+
+/**
+ * Let go of a lodged weapon (the wielder's Let Go action, and the card button).
+ *
+ * The victim's Tethered goes and their Weapon Stuck stays, because the steel has not moved. This
+ * is the one exit where a blanket "my buff ended, end my partner's" would have been exactly wrong.
+ * The weapon is unequipped where it is a weapon item: it is no longer in hand. Where it lands is
+ * still the GM's call (see the design's "Where the weapon ends up").
+ *
+ * @param {Item} lodged  the wielder's Weapon Lodged
+ */
+export async function letGo(lodged) {
+  if (!lodged) return;
   const stash = lodged.getFlag(MODULE_ID, STUCK_FLAG) ?? {};
   const stuck = stash.stuckUuid ? await fromUuid(stash.stuckUuid) : null;
 
-  /* The victim's Tethered goes, and their Weapon Stuck stays — the steel has not moved. This is the
-   * one exit where a blanket "my buff ended, end my partner's" would have been exactly wrong. */
   const tether = stuck ? childNamed(stuck, TETHER_BUFF) : null;
   if (tether) await clearBuff(tether.uuid);
-  await clearBuff(lodgedUuid);
 
-  if (stuck) await stuck.unsetFlag(MODULE_ID, `${STUCK_FLAG}.lodgedUuid`).catch(() => {});
+  const weapon = stash.weaponId ? lodged.actor?.items?.get(stash.weaponId) : null;
+  if (weapon?.system?.equipped) await writeDoc(weapon, { "system.equipped": false });
+
+  if (stuck) await writeDoc(stuck, { [`flags.${MODULE_ID}.${STUCK_FLAG}.-=lodgedUuid`]: null });
+  await clearBuff(lodged.uuid);
 
   ui.notifications.info(`${MODULE_ID}: ${lodged.actor?.name ?? "the wielder"} lets go — the weapon stays in.`);
-  await removeButton(message, descriptor.id);
+}
+
+/**
+ * Pull the weapon out, from either side: the Pull Weapon Out action on Weapon Stuck (the victim)
+ * or on Weapon Lodged (the wielder). The check has already been rolled and passed by the caller.
+ *
+ * @param {Item} from  the buff whose action was used
+ */
+export async function pullOut(from) {
+  if (!from) return;
+  const stash = from.getFlag(MODULE_ID, STUCK_FLAG) ?? {};
+  const isStuck = from.name?.trim().toLowerCase() === STUCK_BUFF.toLowerCase();
+  await releaseWeapon({
+    stuckUuid: isStuck ? from.uuid : (stash.stuckUuid ?? null),
+    lodgedUuid: isStuck ? (stash.lodgedUuid ?? null) : from.uuid,
+    by: from.actor?.name ?? null,
+  });
+}
+
+/** Update a document directly when we can, through the GM otherwise. */
+async function writeDoc(doc, updates) {
+  if (doc.isOwner) return doc.update(updates);
+  return game.criticalEffects.gmRequest("updateDocument", { uuid: doc.uuid, updates });
 }
 
 /** The victim's linked Tethered, if the link survived. */
@@ -305,19 +356,134 @@ export async function releaseWeapon({ stuckUuid, lodgedUuid, by = null } = {}) {
  */
 export function registerWeaponStuck() {
   registerButtonType(PULL_FREE, pullFree);
-  registerButtonType(LET_GO, letGo);
+  registerButtonType(LET_GO, letGoButton);
 
   Hooks.on("deleteItem", async (item, _options, userId) => {
     // One poster. The document is already gone everywhere; without this every client posts a card.
     if (userId !== game.user.id) return;
     if (item?.type !== "buff" || item.name?.trim().toLowerCase() !== STUCK_BUFF.toLowerCase()) return;
 
-    const stash = item.getFlag?.(MODULE_ID, STUCK_FLAG);
-    const parts = stash?.damage ?? [];
+    const stash = item.getFlag?.(MODULE_ID, STUCK_FLAG) ?? {};
+
+    /* Out of the victim means out of the wielder's hands too, whichever route took it out: a pull
+     * from either side, a Heal check, or a GM deleting the buff. Clearing the wielder's half here
+     * rather than in each route is what keeps a Heal-check removal from leaving the attacker
+     * holding a weapon that is no longer anywhere. The reverse direction never happens: Let Go
+     * deletes Weapon Lodged and leaves Weapon Stuck alone. */
+    if (stash.lodgedUuid) await clearBuff(stash.lodgedUuid).catch(() => {});
+
+    /* A Heal check takes it out cleanly. On Use's `end` outcome stamps what ended the buff, and
+     * a passed Heal check is treatment, not a yank. */
+    const endedBy = item.getFlag?.(MODULE_ID, "endedBy");
+    if (endedBy?.skill === "hea") {
+      await postCleanRemoval(item.actor, item.name);
+      return;
+    }
+
+    const parts = stash.damage ?? [];
     if (!parts.length) return;
 
     await postRemovalDamage(item.actor, parts, item.name);
   });
+
+  Hooks.on("pf1CreateActionUse", onCreateActionUse);
+  Hooks.on("pf1PreAttackDialog", onPreAttackDialog);
+}
+
+/* --- while the weapon is lodged ---------------------------------------------
+ *
+ * Weapon Lodged's two standing benefits, both scoped to the victim. Neither has a home on the buff
+ * itself: an item's scripts fire for that item's own uses, and these are about the wielder's
+ * *maneuver* items. */
+
+/** Maneuvers the wielder may use the embedded weapon as a lever for. combat-maneuvers ids. */
+const LEVER_MANEUVERS = new Set(["bullRush", "drag", "reposition"]);
+
+/** astora-mod opportunity's use option for a maneuver that does not provoke (`opportunity.exempt`). */
+const NO_PROVOKE = "astoraNoProvoke";
+
+/** The wielder's active Weapon Lodged buffs and what each one stashed. */
+function lodgedOn(actor) {
+  if (!actor?.items) return [];
+  return actor.items
+    .filter((i) => i.type === "buff" && i.isActive && i.name?.trim().toLowerCase() === WIELDER_BUFF.toLowerCase())
+    .map((item) => ({ item, stash: item.getFlag(MODULE_ID, STUCK_FLAG) ?? {} }));
+}
+
+const maneuverId = (item) =>
+  game.modules.get("pf1-combat-maneuvers")?.active ? (game.pf1CombatManeuvers?.getManeuverId?.(item) ?? null) : null;
+
+/**
+ * Bull rush, drag or reposition against the creature the weapon is lodged in: advantage
+ * (`2d20kh`, the same swap astora's Lucky makes), and no attack of opportunity.
+ *
+ * Set at pf1CreateActionUse, before the attack dialog, so the d20 field shows `2d20kh` and the
+ * player can see where it came from and clear it. Every current target has to be the victim;
+ * targets are read from the user's selection, which is where PF1 takes them from without a
+ * template.
+ */
+function onCreateActionUse(actionUse) {
+  try {
+    const actor = actionUse?.actor ?? actionUse?.item?.actor;
+    const id = maneuverId(actionUse?.item);
+    if (!id || !LEVER_MANEUVERS.has(id)) return;
+
+    const victims = new Set(lodgedOn(actor).map(({ stash }) => stash.victimUuid).filter(Boolean));
+    if (!victims.size) return;
+
+    const targets = Array.from(game.user.targets ?? []);
+    if (!targets.length || !targets.every((t) => victims.has(t.actor?.uuid))) return;
+
+    const shared = actionUse.shared;
+    if (!shared.rollData?.d20) shared.rollData.d20 = "2d20kh";
+    // In place: PF1 reads the same object later (alterRollData).
+    shared.useOptions ??= {};
+    shared.useOptions[NO_PROVOKE] = true;
+  } catch (err) {
+    console.error(`${MODULE_ID} | lodged-weapon maneuver check failed:`, err);
+  }
+}
+
+/**
+ * Attacking with the weapon that is lodged in somebody: warn, with an override, rather than block
+ * (the module's standing rule for rules automation). Asked before the attack dialog opens, so it
+ * comes ahead of astora's use gates instead of stacking on top of them. Needs
+ * pf1-new-script-hooks; without it there is no warning.
+ */
+function onPreAttackDialog(actionUse, promises) {
+  const item = actionUse?.item;
+  const actor = item?.actor;
+  if (!item || !actor || actionUse.shared?.reject) return;
+  const hit = lodgedOn(actor).find(({ stash }) => stash.weaponId && stash.weaponId === item.id);
+  if (!hit) return;
+
+  const task = (async () => {
+    const victim = hit.stash.victimUuid ? await fromUuid(hit.stash.victimUuid) : null;
+    const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
+    const where = victim ? ` in ${esc(victim.name)}` : "";
+    const go = await foundry.applications.api.DialogV2.wait({
+      window: { title: WIELDER_BUFF, icon: "fa-solid fa-triangle-exclamation" },
+      position: { width: 380 },
+      content: `<p><strong>${esc(item.name)}</strong> is lodged${where} and cannot attack until it is pulled free or let go.</p>`,
+      buttons: [
+        { action: "go", label: "Attack Anyway", icon: "fa-solid fa-check" },
+        { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark", default: true },
+      ],
+      rejectClose: false,
+    });
+    if (go !== "go") actionUse.shared.reject = true;
+  })();
+  if (Array.isArray(promises)) promises.push(task);
+}
+
+/** The Heal-check exit: the weapon comes out and nothing is dealt. */
+async function postCleanRemoval(actor, label) {
+  const data = {
+    content: `<div class="ce-stuck-removal"><p><strong>${foundry.utils.escapeHTML(label)} removed</strong>. The weapon was worked free with a Heal check and deals no damage.</p></div>`,
+    speaker: actor ? ChatMessage.getSpeaker({ actor }) : undefined,
+  };
+  if (game.user.isGM) await ChatMessage.create(data);
+  else await game.criticalEffects.gmRequest("createChatMessage", { data });
 }
 
 /**

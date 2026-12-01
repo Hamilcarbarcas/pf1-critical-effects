@@ -86,6 +86,7 @@ export async function resolveExecution(entry, { sourceMessage = null, attackInde
      * about the *blow*, not the entry, so they are resolved once and carried rather than looked up
      * again from a button click that may happen an hour later on a different client. */
     blow: sourceMessage ? blowDamage(sourceMessage, attackIndex) : [],
+    weaponId: sourceMessage?.system?.item?.id ?? null,
     saved: branches.saved,
     failed: branches.failed,
     sharedDamage: branches.sharedDamage,

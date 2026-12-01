@@ -140,6 +140,7 @@ export async function offerApplyButtons(
          * away, and "was the weapon in their hands" is a fact about the blow, not about now. */
         held: heldFrom(actionType),
         blow: execution.blow ?? [],
+        weaponId: execution.weaponId ?? null,
         messageId: message.id,
         /* Fumble-only (§4). Who the effect lands on — the fumbler unless the entry names the
          * defender — and what a delivered buff's roll-bonuses target points at. */
@@ -274,6 +275,7 @@ async function applyEffect(descriptor) {
       stuck,
       held: !!data.held,
       damage: data.blow ?? [],
+      weaponId: data.weaponId ?? null,
     });
     if (extra?.length) applied.push(...extra);
 

@@ -30,6 +30,21 @@
         </select>
       </div>
     </div>
+    {{/if}}
+
+    {{#if isCheck}}
+    <div class="form-group">
+      <label>{{localize "CRITICAL_EFFECTS.OnUse.Skill"}}</label>
+      <div class="form-fields">
+        <select class="ce-ou-input" data-field="skill">
+          {{selectOptions skills selected=cfg.skill}}
+        </select>
+      </div>
+    </div>
+    <p class="notes">{{localize "CRITICAL_EFFECTS.OnUse.CheckHint"}}</p>
+    {{/if}}
+
+    {{#if hasOutcomes}}
 
     <div class="form-group">
       <label>{{localize "CRITICAL_EFFECTS.OnUse.DC"}}</label>

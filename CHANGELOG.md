@@ -10,6 +10,18 @@
 ## [Unreleased]
 
 ### Added
+- **Weapon Stuck can be dealt with from the buffs.** *Weapon Lodged* now has **Pull Weapon Free**
+  (a move action, DC 10 Strength) and **Let Go** (a free action), so the attacker can keep trying
+  after the card's free attempt. *Weapon Stuck* gains **Remove with Heal** (1 minute, DC 20 Heal,
+  as a roll request anyone can roll, with aid), which takes the weapon out without dealing the
+  attack's damage again.
+- **Weapon Lodged does what its text says.** Attacking with the lodged weapon asks first (**Attack
+  Anyway** / **Cancel**). A bull rush, drag or reposition against the victim gets advantage (`2d20kh`
+  in the d20 field) and, with astora-mod, doesn't provoke. The rule letting the attacker oppose a
+  removal with a Strength check is gone from the text.
+- **On Use: Skill Check.** A buff action can post a skill check as a roll request, with the same
+  On Success / On Failure outcomes as a save. When an On Use outcome ends a buff, it records how
+  (`flags.pf1-critical-effects.endedBy`).
 - **Wild surges, by hand.** A new **Wild Surge** quick action draws from the setting's five wild
   surge tables for the selected caster. The caster's player rolls the d100, any follow-up rolls the
   result calls for are rolled when it lands, and the whole surge posts as one card saying who each
@@ -195,6 +207,13 @@
   (One Eye)*, which is a different buff from *Permanently Blinded*.
 
 ### Fixed
+- **The free attempt to pull a lodged weapon is used up when it fails.** The card button could be
+  clicked again until it succeeded.
+- **The victim pulling the weapon out clears the attacker's side too.** It used to leave *Weapon
+  Lodged* on the attacker. Any removal of *Weapon Stuck* (a pull, a Heal check, or the GM deleting
+  it) now clears *Weapon Lodged*. The victim's **Pull Weapon Out** costs a move action, where it
+  used to cost nothing, and a failed attempt still costs the action.
+- **Letting go unequips the weapon.**
 - **Luck works on deferred confirmations.** A Lucky or Unlucky buff now applies to a confirmation
   rolled from the card's Roll button and is used up by it (it used to stay on and do nothing). Each
   roll the button makes fires `pf1CriticalEffects.preRollConfirmation` (listeners may set

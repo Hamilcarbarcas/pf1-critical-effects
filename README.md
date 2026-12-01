@@ -583,6 +583,37 @@ game.criticalEffects.effects.hasMechanics(entry);
 game.criticalEffects.effects.buffDelivery();   // its API, or null
 ```
 
+#### Weapon Stuck
+
+Eleven wounds leave the weapon in the victim. Applying one puts **Weapon Stuck** on the victim: −2 on
+attacks, and the wound it came with can't be healed while it's there. If the attack was a melee one,
+the attacker is still holding the weapon, so the victim also gets **Tethered** (entangled) and the
+attacker gets **Weapon Lodged**. Thrown and ranged weapons are left in the victim with nobody holding
+them, so there's no tether.
+
+The weapon comes out in one of these ways:
+
+| Way | Who | Action | Result |
+|---|---|---|---|
+| **Pull Weapon Free (free)** card button | attacker | free, right after the hit | DC 10 Strength. Success pulls it out. Either way, the free try is used up. |
+| **Pull Weapon Free** on *Weapon Lodged* | attacker | move | DC 10 Strength. Success pulls it out. |
+| **Pull Weapon Out** on *Weapon Stuck* | victim | move | DC 10 Strength. Success pulls it out. |
+| **Remove with Heal** on *Weapon Stuck* | anyone | 1 minute | DC 20 Heal check, as a roll request with aid. Success removes it with no damage. |
+| **Let Go** card button or action | attacker | free | The weapon stays in the victim. Tethered ends, and the weapon is unequipped. |
+
+When the weapon is pulled out, the victim takes the attack's damage again (the same totals and
+damage types, without critical damage). A GM deleting *Weapon Stuck* by hand counts as a pull. Once
+the weapon is out of the victim, by any route, *Weapon Lodged* comes off the attacker too. Where the
+weapon ends up is for the GM to decide.
+
+While *Weapon Lodged* is on the attacker:
+
+- **Attacking with the lodged weapon** asks first, with **Attack Anyway** or **Cancel**. This needs
+  pf1-new-script-hooks.
+- A **bull rush, drag or reposition** made with pf1-combat-maneuvers against the victim (every
+  target has to be the victim) gets advantage: `2d20kh` goes into the d20 field, where you can clear
+  it. With astora-mod, it also doesn't provoke an attack of opportunity.
+
 ### Dedicated healing
 
 **Requires the [Astora Homebrew rules](#astora-homebrew-rules) setting.**
@@ -679,8 +710,9 @@ Sections** to show it on an action that doesn't use it yet).
 |---|---|
 | **Heal Check** | Asks for the buff's [Dedicated Healing](#dedicated-healing) Heal check, at the DC set there. |
 | **Saving Throw** | The buff's bearer rolls a Fortitude, Reflex, or Will save, then the buff reacts to the result. |
+| **Skill Check** | A skill check posted as a roll request, so anyone can make it (usually a healer), with aid. The buff then reacts to the result. |
 
-A saving throw has:
+A saving throw or skill check has:
 
 - **DC**: a number or a formula against the buff's roll data. Leave it blank to use the DC the buff
   was delivered at (astora-mod's buff delivery stamps it); with neither, no save is rolled.
@@ -688,7 +720,8 @@ A saving throw has:
   asks first, then puts the buff dropped into **Replace With** on the bearer (switching on a copy
   it already has), and switches this one off.
 
-Actors nobody plays roll without the save dialog. The bone buffs use both: *Set Bone* is a Heal
+Actors nobody plays roll the save without its dialog. *Weapon Stuck*'s **Remove with Heal** is a DC 20
+Heal skill check that ends the buff on a success. The bone buffs use the other two: *Set Bone* is a Heal
 Check, and *Use Arm*, *Use Foot*, *Use Hand* and *Use Leg* are a Fortitude save that replaces the
 Broken buff with its Shattered one on a failure.
 

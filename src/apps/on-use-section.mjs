@@ -14,8 +14,11 @@ const rootOf = (html) => (html instanceof HTMLElement ? html : html?.[0]);
 
 function choices() {
   return {
-    effects: { "": L("EffectNone"), healCheck: L("EffectHealCheck"), save: L("EffectSave") },
+    effects: { "": L("EffectNone"), healCheck: L("EffectHealCheck"), save: L("EffectSave"), check: L("EffectCheck") },
     saves: Object.fromEntries(SAVES.map((k) => [k, pf1.config.savingThrows[k] ?? k])),
+    skills: Object.fromEntries(
+      Object.entries(pf1.config.skills ?? {}).sort((a, b) => String(a[1]).localeCompare(String(b[1]))),
+    ),
     outcomes: { "": L("OutcomeNone"), end: L("OutcomeEnd"), replace: L("OutcomeReplace") },
   };
 }
@@ -23,6 +26,7 @@ function choices() {
 function badgeFor(cfg) {
   if (cfg.effect === "healCheck") return L("EffectHealCheck");
   if (cfg.effect === "save") return pf1.config.savingThrows[cfg.save] ?? cfg.save;
+  if (cfg.effect === "check") return pf1.config.skills?.[cfg.skill] ?? cfg.skill;
   return null;
 }
 
@@ -43,6 +47,8 @@ async function injectSection(app, html) {
     ...choices(),
     isHealCheck: cfg.effect === "healCheck",
     isSave: cfg.effect === "save",
+    isCheck: cfg.effect === "check",
+    hasOutcomes: cfg.effect === "save" || cfg.effect === "check",
     needsReplacement: cfg.onSuccess === "replace" || cfg.onFailure === "replace",
     replaceWith: ref ? { uuid: ref.uuid, name: doc?.name ?? ref.name, img: doc?.img ?? null, missing: !!ref.uuid && !doc } : null,
   });

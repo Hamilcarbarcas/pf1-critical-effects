@@ -325,6 +325,8 @@ async function weaponStuck(descriptor, { message }) {
 
   const lodged = await api.applyBuffTo(actor, { buffName: WIELDER_BUFF }, { interactive: false });
   if (!lodged) return;
+  // No victim on a fumble; the weapon id is still what Let Go unequips and the attack warning watches.
+  await lodged.setFlag(MODULE_ID, "weaponStuck", { stuckUuid: null, victimUuid: null, weaponId: item.id });
 
   await offerWielderButtons(message, {
     wielderActorId: actor.id,

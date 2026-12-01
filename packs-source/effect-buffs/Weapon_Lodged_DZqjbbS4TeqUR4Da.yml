@@ -29,7 +29,43 @@ ownership:
   mLW1zeZBsSCEsXlw: 3
 sort: 0
 system:
-  actions: []
+  actions:
+    - _id: ceWpnLodgedPull1
+      actionType: other
+      activation:
+        cost: 1
+        type: move
+        unchained:
+          cost: 1
+          type: action
+      ammo:
+        type: none
+      damage:
+        parts: []
+      flags: {}
+      name: Pull Weapon Free
+      powerAttack:
+        critMultiplier: 1
+        damageBonus: 2
+      uses: {}
+    - _id: ceWpnLodgedLetGo
+      actionType: other
+      activation:
+        cost: 1
+        type: free
+        unchained:
+          cost: 1
+          type: free
+      ammo:
+        type: none
+      damage:
+        parts: []
+      flags: {}
+      name: Let Go
+      powerAttack:
+        critMultiplier: 1
+        damageBonus: 2
+      uses: {}
   active: false
   attackNotes: []
   changeFlags:
@@ -47,7 +83,7 @@ system:
   contextNotes: []
   description:
     instructions: ''
-    value: <p>Your weapon is lodged in your enemy. You cannot make attacks with it. You can attempt to remove it with a DC 10 strength check. If you succeed, you deal damage equal to the attack that lodged it (not including critical damage).</p><p>So long as you hold the weapon, your movement is restricted - your movement must remain within the weapon's reach of the stuck target. Attemps to drag, reposition, or bull rush your target are made with advantage and do not provoke attacks of opportunity so long as the weapon remains stuck.</p><p>You may make an attempt to remove the weapon as a free action immediately after it is lodged.</p><p>You may make a Strength check as an attack of opportunity if your opponent attempts to remove the weapon - If you exceed their check to remove it, you may force it to remain lodged instead.</p>
+    value: <p>Your weapon is lodged in your enemy. You cannot make attacks with it. You can attempt to remove it with a DC 10 Strength check as a move action. If you succeed, you deal damage equal to the attack that lodged it (not including critical damage).</p><p>So long as you hold the weapon, your movement is restricted - your movement must remain within the weapon's reach of the stuck target. Attempts to drag, reposition, or bull rush your target are made with advantage and do not provoke attacks of opportunity so long as the weapon remains stuck.</p><p>You may make an attempt to remove the weapon as a free action immediately after it is lodged.</p><p>You can let go of the weapon as a free action. It stays lodged in your enemy, and you no longer hold it.</p>
   duration:
     end: ''
     units: ''
@@ -60,7 +96,44 @@ system:
   level: 0
   links:
     children: []
-  scriptCalls: []
+  scriptCalls:
+    - _id: ceWlPul1
+      category: action:ceWpnLodgedPull1:preActivate
+      hidden: false
+      img: null
+      name: Strength Check
+      type: script
+      value: |-
+        const { strengthCheck, PULL_DC } = game.criticalEffects.weaponStuck;
+        const total = await strengthCheck(actor);
+        if (total == null) {
+          shared.reject = true; // roll dialog dismissed: nothing spent
+          return;
+        }
+        shared.skipDialog = true;
+        shared.pulledFree = total >= PULL_DC;
+        if (!shared.pulledFree) ui.notifications.info(`${actor.name} fails to pull the weapon free (${total} vs DC ${PULL_DC}).`);
+    - _id: ceWlPul2
+      category: action:ceWpnLodgedPull1:postUse
+      hidden: false
+      img: null
+      name: Pull Out
+      type: script
+      value: if (shared.pulledFree) await game.criticalEffects.weaponStuck.pullOut(item);
+    - _id: ceWlLet1
+      category: action:ceWpnLodgedLetGo:preActivate
+      hidden: false
+      img: null
+      name: Skip Dialog
+      type: script
+      value: shared.skipDialog = true;
+    - _id: ceWlLet2
+      category: action:ceWpnLodgedLetGo:postUse
+      hidden: false
+      img: null
+      name: Let Go
+      type: script
+      value: await game.criticalEffects.weaponStuck.letGo(item);
   showInQuickbar: false
   subType: temp
   tag: ''

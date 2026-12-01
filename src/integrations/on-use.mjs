@@ -7,14 +7,24 @@
  *   { effect: "healCheck" }
  *   { effect: "save", save: "fort", dc: "10", onSuccess: "", onFailure: "replace",
  *     replaceWith: { uuid, name } }
+ *   { effect: "check", skill: "hea", dc: "20", onSuccess: "end", onFailure: "" }
+ *
+ * `healCheck` is dedicated healing's treatment check and nothing else. `check` is a plain skill
+ * check, posted as a roll request so anyone at the table can make it (a healer, usually) and aid
+ * it, with the same outcomes as a save.
  *
  * `dc` is a formula against the item's roll data; blank reads the DC the buff was delivered at
  * (astora-mod's delivery stamp). Outcomes: "" nothing, "end" switch this buff off, "replace"
  * switch it off and put `replaceWith` on in its place.
+ *
+ * Ending a buff stamps `flags.pf1-critical-effects.endedBy` ({ effect, skill?, save?, passed }) in
+ * the same write, so whatever reacts to the buff leaving can tell how it left. Weapon Stuck reads
+ * it: a Heal check takes the weapon out without the damage a pull deals.
  */
 
 import { MODULE_ID } from "../const.mjs";
 import { requestHealCheck } from "./dedicated-healing.mjs";
+import { gmRequest } from "./socket.mjs";
 
 export const FLAG_KEY = "onUse";
 
@@ -23,6 +33,7 @@ export const SAVES = ["fort", "ref", "will"];
 const DEFAULTS = Object.freeze({
   effect: "",
   save: "fort",
+  skill: "hea",
   dc: "",
   onSuccess: "",
   onFailure: "",
@@ -70,13 +81,15 @@ async function resolveDC(item, formula) {
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
-const endBuff = (item) => item.setActive(false);
+/** Switch the buff off, recording how. autoDelete then deletes it with the stamp still on it. */
+const endBuff = (item, endedBy = null) =>
+  item.update({ "system.active": false, ...(endedBy ? { [`flags.${MODULE_ID}.endedBy`]: endedBy } : {}) });
 
 /**
  * Put the replacement buff on the actor, active, then switch this one off. Created first so a
  * missing replacement never costs the original.
  */
-async function replaceBuff(actor, item, ref) {
+async function replaceBuff(actor, item, ref, endedBy = null) {
   const source = ref?.uuid ? await fromUuid(ref.uuid) : null;
   const name = source?.name ?? ref?.name;
   if (!name) {
@@ -102,7 +115,7 @@ async function replaceBuff(actor, item, ref) {
     ui.notifications.warn(`${item.name}: replacement buff "${name}" could not be found.`);
     return;
   }
-  await endBuff(item);
+  await endBuff(item, endedBy);
 }
 
 async function runSave(actor, item, cfg) {
@@ -118,9 +131,45 @@ async function runSave(actor, item, cfg) {
   if (!roll) return;
 
   const passed = roll.isSuccess ?? roll.total >= dc;
+  await applyOutcome(actor, item, cfg, passed, { effect: "save", save: cfg.save, passed });
+}
+
+async function applyOutcome(actor, item, cfg, passed, endedBy) {
   const outcome = passed ? cfg.onSuccess : cfg.onFailure;
-  if (outcome === "end") await endBuff(item);
-  else if (outcome === "replace") await replaceBuff(actor, item, cfg.replaceWith);
+  if (outcome === "end") await endBuff(item, endedBy);
+  else if (outcome === "replace") await replaceBuff(actor, item, cfg.replaceWith, endedBy);
+}
+
+/**
+ * A skill check, as a roll request: no actor is named, so whoever is treating the buff's bearer
+ * rolls it, and aid is offered. createRequest is GM-gated, so a player routes it through the
+ * module's GM socket, the same way dedicated healing's treatment check does.
+ */
+async function runCheck(actor, item, cfg) {
+  const dc = await resolveDC(item, cfg.dc);
+  if (!Number.isFinite(dc)) {
+    ui.notifications.warn(`${item.name}: no check DC set or stamped on this buff – no check rolled.`);
+    return;
+  }
+  const skill = cfg.skill || "hea";
+  const label = pf1.config.skills?.[skill] ?? skill;
+  const request = {
+    type: "skill",
+    key: skill,
+    dc,
+    mode: "single",
+    awaitResult: true,
+    includeAid: true,
+    flavor: `${label} check for ${item.name} on ${actor.name} (DC ${dc})`,
+    showDC: true,
+    showResults: false,
+  };
+  const result = game.user.isGM
+    ? await game.pf1RollRequests.createRequest(request)
+    : await gmRequest("createRollRequest", request);
+  // null = card deleted before anyone rolled; nothing happens either way.
+  if (!result) return;
+  await applyOutcome(actor, item, cfg, !!result.passed, { effect: "check", skill, passed: !!result.passed });
 }
 
 async function onPostActionUse(actionUse) {
@@ -132,6 +181,7 @@ async function onPostActionUse(actionUse) {
   const cfg = getConfig(item, actionId);
   if (cfg.effect === "healCheck") await requestHealCheck(actor, item);
   else if (cfg.effect === "save") await runSave(actor, item, cfg);
+  else if (cfg.effect === "check") await runCheck(actor, item, cfg);
 }
 
 /** Drop entries for actions removed from the item. */

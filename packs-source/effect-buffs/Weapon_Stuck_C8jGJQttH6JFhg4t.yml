@@ -32,6 +32,16 @@ flags:
       formula: ''
       kind: hp
       mode: active
+  pf1-critical-effects:
+    onUse:
+      ceWpnStuckHeal01:
+        dc: '20'
+        effect: check
+        onFailure: ''
+        onSuccess: end
+        replaceWith: null
+        save: fort
+        skill: hea
   pf1-improved-energy-drain:
     staticEnabled: false
     staticLevels: 0
@@ -50,16 +60,34 @@ system:
       actionType: other
       activation:
         cost: 1
-        type: nonaction
+        type: move
         unchained:
           cost: 1
-          type: nonaction
+          type: action
       ammo:
         type: none
       damage:
         parts: []
       flags: {}
       name: Pull Weapon Out
+      powerAttack:
+        critMultiplier: 1
+        damageBonus: 2
+      uses: {}
+    - _id: ceWpnStuckHeal01
+      actionType: other
+      activation:
+        cost: 1
+        type: minute
+        unchained:
+          cost: 1
+          type: minute
+      ammo:
+        type: none
+      damage:
+        parts: []
+      flags: {}
+      name: Remove with Heal
       powerAttack:
         critMultiplier: 1
         damageBonus: 2
@@ -101,33 +129,29 @@ system:
   links:
     children: []
   scriptCalls:
-    - _id: LmcUF4S8
-      category: preActivate
+    - _id: ceWsPul1
+      category: action:KXlQWUIYr19B3G7y:preActivate
       hidden: false
       img: null
       name: Strength Check
       type: script
       value: |-
-        const result = await actor.rollAbilityTest("str");
-        if (!result) {
-            shared.reject = true;
-            return;
+        const { strengthCheck, PULL_DC } = game.criticalEffects.weaponStuck;
+        const total = await strengthCheck(actor);
+        if (total == null) {
+          shared.reject = true; // roll dialog dismissed: nothing spent
+          return;
         }
-
         shared.skipDialog = true;
-
-        const roll = result.rolls?.[0];
-        const total = roll?.total;
-
-        if (total < 10)
-        {
-           shared.reject = true;
-           return;
-        }
-        else
-        {
-            item.setActive(false);
-        }
+        shared.pulledFree = total >= PULL_DC;
+        if (!shared.pulledFree) ui.notifications.info(`${actor.name} fails to pull the weapon free (${total} vs DC ${PULL_DC}).`);
+    - _id: ceWsPul2
+      category: action:KXlQWUIYr19B3G7y:postUse
+      hidden: false
+      img: null
+      name: Pull Out
+      type: script
+      value: if (shared.pulledFree) await game.criticalEffects.weaponStuck.pullOut(item);
   showInQuickbar: false
   subType: feat
   tag: ''
