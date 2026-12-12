@@ -282,7 +282,10 @@ rule (warn, never block).
 - **What counts as a spell attack:** an attack from a `spell` item (SLAs are spells in PF1, Q10) or
   a `consumable` of subtype scroll, wand, or staff. Decided from the live item, so a spell card
   posted before phase 3 resolves as a spell too. A supernatural blast (a feature with `rsak`) is not
-  a spell and keeps the weapon tables. `game.criticalEffects.surges.isSpell(item)`.
+  a spell and keeps the weapon tables. `game.criticalEffects.surges.isSpell(item, action?)`.
+  A pf1-magic-equipment staff (equipment with `flags.pf1-magic-equipment.staff`, 2026-12-10) counts
+  from its spell actions only (each marked `flags.pf1-magic-equipment.staff = { row, ... }`); its
+  quarterstaff attack keeps the weapon tables. Without the action, a staff counts as a spell item.
 - **Fumble:** no new button. `inferAttackType` returns `spell`, and the Resolve Fumble dialog lists
   **Spell (Wild Surge)** as a seventh choice beside the six weapon tables, pre-selected for a spell.
   Picking it posts a Spell Fumble draw with the caster as the card's token and the defender as the

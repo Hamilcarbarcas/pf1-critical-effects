@@ -53,14 +53,24 @@ const LUCK_TABLES = new Set(["spellFumble", "counterspellFumble"]);
 /** Consumables that cast a spell when used, so their attack is a spell attack. */
 const SPELL_CONSUMABLES = new Set(["scroll", "wand", "staff"]);
 
+/** pf1-magic-equipment's staves (its DESIGN §16): equipment marked as a staff, its spell actions marked too. */
+const MAGIC_EQUIPMENT = "pf1-magic-equipment";
+
 /**
  * Whether an attack made with this item is a spell attack (WILD-SURGE.md §4): a spell, an SLA (PF1
  * keeps those as spells in a spell-like spellbook, so they are the same test, Q10), or a scroll,
- * wand or staff casting one.
+ * wand or staff casting one. A pf1-magic-equipment staff casts only from its spell actions, so with
+ * the action given its quarterstaff attack is a weapon attack.
  */
-export function isSpellItem(item) {
+export function isSpellItem(item, action = null) {
   if (!item) return false;
   if (item.type === "spell") return true;
+  const flags = item.flags?.[MAGIC_EQUIPMENT];
+  if (flags?.staff === true) {
+    if (!action) return true;
+    const mark = (action.flags ?? action.data?.flags)?.[MAGIC_EQUIPMENT]?.staff;
+    return !!mark && typeof mark === "object";
+  }
   return item.type === "consumable" && SPELL_CONSUMABLES.has(item.system?.subType);
 }
 

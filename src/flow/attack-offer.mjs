@@ -31,7 +31,7 @@ function critDescriptor(message, attackIndex) {
   const { item, action } = cardAction(message);
   return {
     type: TYPES.crit,
-    ...(isSpellItem(item) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" }),
+    ...(isSpellItem(item, action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" }),
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,

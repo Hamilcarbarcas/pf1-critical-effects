@@ -138,7 +138,7 @@ export function standardConfirmFormula(attackRoll) {
  * is cheap; guessing elaborately would not be.
  */
 export function inferAttackType(item, action) {
-  if (isSpellItem(item)) return SPELL_CHOICE;
+  if (isSpellItem(item, action)) return SPELL_CHOICE;
   if (item?.type === "attack" && item.system?.subType === "natural") return "natural";
 
   const groups = item?.system?.weaponGroups?.value ?? item?.system?.weaponGroups?.base ?? [];

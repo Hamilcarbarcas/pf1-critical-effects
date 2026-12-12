@@ -10,6 +10,9 @@
 ## [Unreleased]
 
 ### Added
+- **Staves from PF1 Magic Equipment cast spells.** A spell cast from one of its staves is a spell
+  attack for wild surges, as one from a scroll or wand is; the staff's quarterstaff attack keeps the
+  weapon tables.
 - **Weapon Stuck can be dealt with from the buffs.** *Weapon Lodged* now has **Pull Weapon Free**
   (a move action, DC 10 Strength) and **Let Go** (a free action), so the attacker can keep trying
   after the card's free attempt. *Weapon Stuck* gains **Remove with Heal** (1 minute, DC 20 Heal,

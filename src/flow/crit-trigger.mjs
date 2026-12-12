@@ -58,7 +58,7 @@ async function attachCritButton(actionUse, message) {
   // A spell's crit is a wild surge rather than a critical effect (WILD-SURGE.md §4); same button
   // type, so the immunity marking and §7.8's offer and withdraw treat it like any other.
   const item = actionUse.shared?.item ?? actionUse.item;
-  const look = isSpellItem(item) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
+  const look = isSpellItem(item, actionUse.shared?.action ?? actionUse.action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
 
   await addButtons(message, [{
     type: BUTTON_TYPE,
@@ -136,7 +136,7 @@ async function resolveCrit(descriptor, { message }) {
   /* Decided from the live item rather than the descriptor, so a spell card posted before phase 3
    * (whose button still says "Critical Effect") resolves as a spell too. A spell's target is
    * optional: only a surge result routed to it needs one. */
-  if (isSpellItem(item)) {
+  if (isSpellItem(item, action)) {
     return resolveSpellCrit({ message, actor, action, target, attackIndex: descriptor.data?.attackIndex ?? 0, weaponResolution });
   }
   return weaponResolution();
