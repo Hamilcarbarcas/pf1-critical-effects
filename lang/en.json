@@ -57,6 +57,7 @@
       "CheckHint": "Posted as a roll request: anyone can roll it, with aid.",
       "HealCheckHint": "Asks for the Dedicated Healing Heal check.",
       "Save": "Save",
+      "SaveAgainst": "Save Against",
       "DC": "DC",
       "DCPlaceholder": "Blank = DC it was delivered at",
       "OnSuccess": "On Success",

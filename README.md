@@ -716,6 +716,8 @@ A saving throw or skill check has:
 
 - **DC**: a number or a formula against the buff's roll data. Leave it blank to use the DC the buff
   was delivered at (astora-mod's buff delivery stamps it); with neither, no save is rolled.
+- **Save Against** (a saving throw, with PF1 Roll Requests and a module that provides save
+  categories, such as astora-mod): what the save is against, so bonuses against it apply.
 - **On Success** / **On Failure**: *Nothing*, *End this buff*, or *Replace with buff*. Replacing
   asks first, then puts the buff dropped into **Replace With** on the bearer (switching on a copy
   it already has), and switches this one off.

@@ -25,6 +25,7 @@
 import { MODULE_ID } from "../const.mjs";
 import { requestHealCheck } from "./dedicated-healing.mjs";
 import { gmRequest } from "./socket.mjs";
+import { saveTagRollOptions } from "../common/sheet/save-against.mjs";
 
 export const FLAG_KEY = "onUse";
 
@@ -33,6 +34,7 @@ export const SAVES = ["fort", "ref", "will"];
 const DEFAULTS = Object.freeze({
   effect: "",
   save: "fort",
+  saveTags: [], // Save Against ids, via Roll Requests' save provider
   skill: "hea",
   dc: "",
   onSuccess: "",
@@ -126,7 +128,11 @@ async function runSave(actor, item, cfg) {
   }
 
   // Unowned actors are GM auto-rolls: no dialog.
-  const message = await actor.rollSavingThrow(cfg.save, { dc, skipDialog: !actor.hasPlayerOwner });
+  const message = await actor.rollSavingThrow(cfg.save, {
+    dc,
+    skipDialog: !actor.hasPlayerOwner,
+    ...saveTagRollOptions(cfg.save, cfg.saveTags),
+  });
   const roll = message?.rolls?.[0];
   if (!roll) return;
 

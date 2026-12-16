@@ -5,6 +5,7 @@
 import { MODULE_ID } from "../const.mjs";
 import { SAVES, getConfig, setConfig } from "../integrations/on-use.mjs";
 import { makeCollapsible } from "../common/sheet/collapse.mjs";
+import { buildSaveAgainstRow } from "../common/sheet/save-against.mjs";
 
 const TEMPLATE = `modules/${MODULE_ID}/src/apps/on-use-section.hbs`;
 const SECTION_CLASS = "ce-ou-section";
@@ -60,6 +61,18 @@ async function injectSection(app, html) {
   tab.append(section);
 
   wire(item, action.id, section);
+
+  // Save Against under the save picker, when Roll Requests has a save provider.
+  if (cfg.effect === "save") {
+    const against = buildSaveAgainstRow({
+      save: cfg.save,
+      tags: cfg.saveTags,
+      label: L("SaveAgainst"),
+      title: `${L("SaveAgainst")}: ${item.name}`,
+      onChange: (ids) => setConfig(item, action.id, { saveTags: ids }),
+    });
+    if (against) section.querySelector('[data-field="save"]')?.closest(".form-group")?.after(against);
+  }
 
   makeCollapsible(app, section, {
     key: "on-use",
