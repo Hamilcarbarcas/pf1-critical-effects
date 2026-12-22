@@ -11,6 +11,7 @@
  */
 
 import { MODULE_ID } from "../const.mjs";
+import { cardRoot } from "../chat/card-root.mjs";
 import { RECIPIENT_CASTER, RECIPIENT_TARGET } from "./surge-chain.mjs";
 import { renderExecution } from "../chat/effect-block.mjs";
 import { bindDamageAnchors } from "../flow/effect-apply.mjs";
@@ -49,7 +50,7 @@ export const luckMount = (resultId) => `.${SURGE_RESULT_CLASS}[data-result="${re
  * swapped or rerolled moves to the new shape rather than being drawn twice. */
 async function writeResults(message, results) {
   const updates = { [`flags.${MODULE_ID}.${RESULTS_FLAG}`]: results };
-  if (message.getFlag(MODULE_ID, LEGACY_FLAG)) updates[`flags.${MODULE_ID}.-=${LEGACY_FLAG}`] = null;
+  if (message.getFlag(MODULE_ID, LEGACY_FLAG)) updates[`flags.${MODULE_ID}.${LEGACY_FLAG}`] = _del;
   await message.update(updates);
 }
 
@@ -140,8 +141,8 @@ async function flipResolution(message, resultId) {
 function markReplaced(message, root, results) {
   const replaced = results.some((r) => r.resolution === "instead" && (r.sourceMessageId ?? null) === message.id);
   if (!replaced) return;
-  const card = root.querySelector(".chat-card") ?? root.querySelector(".message-content");
-  if (!card || card.querySelector(".ce-spell-replaced-banner")) return;
+  const card = cardRoot(root);
+  if (card.querySelector(".ce-spell-replaced-banner")) return;
   card.classList.add("ce-spell-replaced");
   const banner = el("div", "ce-spell-replaced-banner");
   banner.append(el("i", "fa-solid fa-hurricane"), document.createTextNode(` ${game.i18n.localize("CRITICAL_EFFECTS.Surge.Resolution.Banner")}`));
@@ -161,8 +162,7 @@ export async function clearResultMechanics(message, result) {
 }
 
 function enrichInto(element, html) {
-  const editor = foundry.applications.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
-  Promise.resolve(editor.enrichHTML(html, { rollData: {} }))
+  foundry.applications.ux.TextEditor.implementation.enrichHTML(html, { rollData: {} })
     .then((enriched) => { element.innerHTML = enriched; })
     .catch((err) => {
       console.error(`${MODULE_ID} | could not enrich surge prose:`, err);
@@ -295,15 +295,14 @@ function renderResult(result, message) {
 
 /** Register before card-buttons, like the other result renderers (critical-effects.mjs). */
 export function registerSurgeCard() {
-  Hooks.on("renderChatMessageHTML", (message, html) => {
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     const results = getSurgeResults(message).filter((r) => r?.nodes?.length);
     if (!results.length) return;
 
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root || root.querySelector(`.${SURGE_RESULT_CLASS}`)) return;
+    if (root.querySelector(`.${SURGE_RESULT_CLASS}`)) return;
 
     try {
-      const container = root.querySelector(".chat-card") ?? root.querySelector(".message-content") ?? root;
+      const container = cardRoot(root);
       for (const result of results) container.appendChild(renderResult(result, message));
       markReplaced(message, root, results);
     } catch (err) {

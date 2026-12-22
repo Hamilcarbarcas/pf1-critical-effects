@@ -175,11 +175,11 @@ export class CriticalResolver extends HandlebarsApplicationMixin(ApplicationV2) 
   }
 }
 
-/** PF1 v11 stores size as an index into `pf1.config.sizeChart`; the names come from `actorSizes`. */
+/** PF1 stores size as an index into `pf1.config.sizeChart`; the names come from `actorSizes`. */
 function sizeOptions() {
   return Object.keys(pf1.config.sizeChart).map((key, index) => ({
     index,
-    label: game.i18n.localize(pf1.config.actorSizes[key] ?? key),
+    label: pf1.config.actorSizes[key] ?? key,
   }));
 }
 
@@ -209,7 +209,7 @@ function candidateTokens() {
 
 
 export function openResolver(seed = {}) {
-  return new CriticalResolver(seed).render(true);
+  return new CriticalResolver(seed).render({ force: true });
 }
 
 /** Registered against pf1-roll-requests at `ready` (§7.5). */

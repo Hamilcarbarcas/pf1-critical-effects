@@ -218,7 +218,7 @@ function announce(actor, refusers) {
 /**
  * Suppress a refused heal in place.
  *
- * Runs on `pf1ApplyDamage`, which fires before any of `applyDamage`'s own arithmetic and re-reads
+ * Runs on `pf1.damage.configure`, which fires before any of `applyDamage`'s own arithmetic and re-reads
  * `options.value` afterwards, so mutating the options here is the whole mechanism — no wrapper,
  * and nothing to unwind if another listener declines to continue.
  *
@@ -246,5 +246,5 @@ function onApplyDamage(actor, options) {
 }
 
 export function registerHealingBlock() {
-  Hooks.on("pf1ApplyDamage", onApplyDamage);
+  Hooks.on("pf1.damage.configure", onApplyDamage);
 }

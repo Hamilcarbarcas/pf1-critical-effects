@@ -3,49 +3,44 @@
  */
 
 import { MODULE_ID } from "../const.mjs";
-import { SAVES, getConfig, setConfig } from "../integrations/on-use.mjs";
+import { SAVES, getConfig, setConfig, skillLabel } from "../integrations/on-use.mjs";
 import { makeCollapsible } from "../common/sheet/collapse.mjs";
+import { registerSheetSection } from "../common/sheet/inject.mjs";
 import { buildSaveAgainstRow } from "../common/sheet/save-against.mjs";
 
 const TEMPLATE = `modules/${MODULE_ID}/src/apps/on-use-section.hbs`;
-const SECTION_CLASS = "ce-ou-section";
 
 const L = (key) => game.i18n.localize(`CRITICAL_EFFECTS.OnUse.${key}`);
-const rootOf = (html) => (html instanceof HTMLElement ? html : html?.[0]);
+const saveLabel = (id) => _loc(pf1.config.savingThrows[id]?.label ?? id);
 
-function choices() {
-  return {
-    effects: { "": L("EffectNone"), healCheck: L("EffectHealCheck"), save: L("EffectSave"), check: L("EffectCheck") },
-    saves: Object.fromEntries(SAVES.map((k) => [k, pf1.config.savingThrows[k] ?? k])),
-    skills: Object.fromEntries(
-      Object.entries(pf1.config.skills ?? {}).sort((a, b) => String(a[1]).localeCompare(String(b[1]))),
-    ),
-    outcomes: { "": L("OutcomeNone"), end: L("OutcomeEnd"), replace: L("OutcomeReplace") },
-  };
+/** Every skill the world's compendiums give a check, by name. Knowledge always names its field. */
+function skillChoices(keep) {
+  const ids = Object.entries(pf1.utils.packs.skills ?? {})
+    .filter(([id, skill]) => id === keep || (!skill.extra && id !== "knowledge"))
+    .map(([id]) => id);
+  if (!ids.includes(keep)) ids.push(keep);
+  return Object.fromEntries(ids.map((id) => [id, skillLabel(id)]).sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang)));
 }
 
 function badgeFor(cfg) {
   if (cfg.effect === "healCheck") return L("EffectHealCheck");
-  if (cfg.effect === "save") return pf1.config.savingThrows[cfg.save] ?? cfg.save;
-  if (cfg.effect === "check") return pf1.config.skills?.[cfg.skill] ?? cfg.skill;
+  if (cfg.effect === "save") return saveLabel(cfg.save);
+  if (cfg.effect === "check") return skillLabel(cfg.skill);
   return null;
 }
 
-async function injectSection(app, html) {
-  const action = app.action;
-  const item = app.item ?? action?.item;
-  if (item?.type !== "buff" || !action?.id) return;
-
-  const tab = rootOf(html)?.querySelector('.tab[data-tab="misc"]');
-  if (!tab || tab.querySelector(`.${SECTION_CLASS}`)) return;
-
-  const cfg = getConfig(item, action.id);
+async function renderSection(app) {
+  const cfg = getConfig(app.item, app.action.id);
   const ref = cfg.replaceWith;
   const doc = ref?.uuid ? fromUuidSync(ref.uuid) : null;
+  if (cfg.effect === "check") await pf1.utils.packs.generateSkillCache();
 
-  const rendered = await foundry.applications.handlebars.renderTemplate(TEMPLATE, {
+  return foundry.applications.handlebars.renderTemplate(TEMPLATE, {
     cfg,
-    ...choices(),
+    effects: { "": L("EffectNone"), healCheck: L("EffectHealCheck"), save: L("EffectSave"), check: L("EffectCheck") },
+    saves: Object.fromEntries(SAVES.map((id) => [id, saveLabel(id)])),
+    skills: cfg.effect === "check" ? skillChoices(cfg.skill) : {},
+    outcomes: { "": L("OutcomeNone"), end: L("OutcomeEnd"), replace: L("OutcomeReplace") },
     isHealCheck: cfg.effect === "healCheck",
     isSave: cfg.effect === "save",
     isCheck: cfg.effect === "check",
@@ -53,14 +48,13 @@ async function injectSection(app, html) {
     needsReplacement: cfg.onSuccess === "replace" || cfg.onFailure === "replace",
     replaceWith: ref ? { uuid: ref.uuid, name: doc?.name ?? ref.name, img: doc?.img ?? null, missing: !!ref.uuid && !doc } : null,
   });
-  if (tab.querySelector(`.${SECTION_CLASS}`)) return; // another render landed while awaiting
+}
 
-  const holder = document.createElement("div");
-  holder.innerHTML = rendered;
-  const section = holder.firstElementChild;
-  tab.append(section);
+function activateSection(app, section, { editable }) {
+  const { item, action } = app;
+  const cfg = getConfig(item, action.id);
 
-  wire(item, action.id, section);
+  wire(item, action.id, section, editable);
 
   // Save Against under the save picker, when Roll Requests has a save provider.
   if (cfg.effect === "save") {
@@ -69,6 +63,7 @@ async function injectSection(app, html) {
       tags: cfg.saveTags,
       label: L("SaveAgainst"),
       title: `${L("SaveAgainst")}: ${item.name}`,
+      editable,
       onChange: (ids) => setConfig(item, action.id, { saveTags: ids }),
     });
     if (against) section.querySelector('[data-field="save"]')?.closest(".form-group")?.after(against);
@@ -83,11 +78,9 @@ async function injectSection(app, html) {
   });
 }
 
-function wire(item, actionId, section) {
+function wire(item, actionId, section, editable) {
   for (const input of section.querySelectorAll(".ce-ou-input")) {
-    input.addEventListener("change", (event) => {
-      // Unnamed fields: kept out of the action sheet's own submit.
-      event.stopPropagation();
+    input.addEventListener("change", () => {
       const field = input.dataset.field;
       if (!field) return;
       setConfig(item, actionId, { [field]: input.value.trim() });
@@ -96,8 +89,10 @@ function wire(item, actionId, section) {
 
   section.querySelector(".ce-ou-replace-link")?.addEventListener("click", async (event) => {
     event.preventDefault();
-    (await fromUuid(event.currentTarget.dataset.uuid))?.sheet?.render(true);
+    (await fromUuid(event.currentTarget.dataset.uuid))?.sheet?.render({ force: true });
   });
+
+  if (!editable) return;
 
   section.querySelector(".ce-ou-clear")?.addEventListener("click", (event) => {
     event.preventDefault();
@@ -121,6 +116,12 @@ function wire(item, actionId, section) {
 }
 
 export function registerOnUseSection() {
-  const guard = (fn) => (...args) => fn(...args).catch((err) => console.error(`${MODULE_ID} | on-use section failed`, err));
-  Hooks.on("renderItemActionSheet", guard(injectSection));
+  registerSheetSection({
+    id: `${MODULE_ID}.on-use`,
+    host: "action",
+    part: "misc",
+    when: (app) => app.item?.type === "buff" && !!app.action?.id,
+    render: renderSection,
+    activate: activateSection,
+  });
 }

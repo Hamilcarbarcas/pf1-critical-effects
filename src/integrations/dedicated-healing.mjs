@@ -25,7 +25,7 @@
  * the buff just switches itself off afterwards. It is listed in the allocation dialog when one
  * opens for something else, so the healer can see what their spell is about to take with it.
  *
- * The line for what counts as healing is pf1-bleed-effects' — `pf1ApplyDamage` and nothing else,
+ * The line for what counts as healing is pf1-bleed-effects' – `pf1.damage.configure` and nothing else,
  * so a cure spell, a potion, channelled energy and the Apply Healing button all clear it, while
  * a GM typing into the hit point box does not. See `restoresHitPoints` below.
  *
@@ -41,7 +41,7 @@ import { gmRequest } from "./socket.mjs";
 import { SUPPRESSED_KEY as HEALING_SUPPRESSED, EXEMPT_KEY as HEALING_EXEMPT } from "./healing-block.mjs";
 
 const TEMPLATE = `modules/${MODULE_ID}/src/chat/dedicated-healing-dialog.hbs`;
-const CHANNEL = `module.${MODULE_ID}`;
+const DELEGATE_QUERY = `${MODULE_ID}.healDelegate`;
 
 /** Item flag key holding the whole config object. */
 export const FLAG_KEY = "dedicatedHealing";
@@ -67,10 +67,8 @@ const DEFAULTS = Object.freeze({
 
 /* Whoever should be shown the allocation dialog, when the heal is applied by someone else — a GM
  * resolving a short rest on a player's behalf, for instance. astora-mod's rest manager sets this
- * on the applyDamage options; the legacy spelling is still honoured so an existing macro or an
- * un-updated caller keeps working. */
+ * on the applyDamage options. */
 const DELEGATE_KEY = "healDelegate";
-const LEGACY_DELEGATE_KEY = "astoraHealDelegate";
 
 // ─── Module-level state ───────────────────────────────────────────────────────
 
@@ -429,7 +427,7 @@ export async function requestHealCheck(actor, item) {
   // which the guard below treats the same as a deleted/failed request.
   const requestOptions = {
     type: "skill",
-    key: "hea",
+    key: "heal",
     dc: cfg.dc,
     mode: "single",
     awaitResult: true,
@@ -457,7 +455,7 @@ export async function requestHealCheck(actor, item) {
   });
 }
 
-// ─── Phase 2a: Intercept healing via pf1ApplyDamage (spells, abilities) ──────
+// ─── Phase 2a: Intercept healing via pf1.damage.configure (spells, abilities) ──────
 // Fires BEFORE any HP clamping — gives us the raw unclamped healing amount.
 // Handles overhealing and full-HP cases correctly.
 
@@ -535,17 +533,14 @@ function onPreUpdateActor(actor, update, options) {
 // the caller must stop and let that user's client handle allocation. Suppresses
 // the HP in-place via options.value before emitting. Returns false to handle locally.
 function _delegateHealing(actor, rawHealing, options) {
-  const delegate = options[DELEGATE_KEY] ?? options[LEGACY_DELEGATE_KEY];
+  const delegate = options[DELEGATE_KEY];
   if (!delegate || delegate === game.user.id) return false;
-  if (!game.users.get(delegate)?.active) return false; // submitter offline — handle locally
+  const user = game.users.get(delegate);
+  if (!user?.active) return false; // submitter offline: handle locally
 
   options.value = 0;
-  game.socket.emit(CHANNEL, {
-    type: "dhDelegate",
-    userId: delegate,
-    actorUuid: actor.uuid,
-    rawHealing,
-  });
+  user.query(DELEGATE_QUERY, { actorUuid: actor.uuid, rawHealing }).catch((err) =>
+    console.error(`${MODULE_ID} | dedicated healing: handing ${actor.name}'s healing to ${user.name} failed`, err));
   return true;
 }
 
@@ -672,29 +667,28 @@ async function _showAllocationDialog(actor, totalHealing, participants, maxHpHea
 export function registerDedicatedHealing() {
   registerProvider("items", _itemParticipants);
 
-  Hooks.on("pf1ApplyDamage", onApplyDamage);
+  Hooks.on("pf1.damage.configure", onApplyDamage);
   Hooks.on("preUpdateActor", onPreUpdateActor);
 
   // Receive a heal delegated from another client (e.g. GM resolving a short rest).
   // We recompute participants/HP locally so the dialog reflects this client's current state.
-  // Shares the module channel with the GM socket; the two are told apart by `type`.
-  game.socket.on(CHANNEL, async (data) => {
-    if (data?.type !== "dhDelegate" || data.userId !== game.user.id) return;
+  // Answers at once: the sender does not wait for the dialog.
+  CONFIG.queries[DELEGATE_QUERY] = async ({ actorUuid, rawHealing }) => {
     if (_dialogOpen) return;
 
-    const actor = await fromUuid(data.actorUuid);
+    const actor = await fromUuid(actorUuid);
     if (!actor?.isOwner) return;
 
     const participants = _getParticipants(actor);
     if (!_anyAllocatable(participants)) {
       // State changed since the heal was tagged, or everything left is blocked — apply the HP.
-      await _applyHp(actor, data.rawHealing);
+      await _applyHp(actor, rawHealing);
       return;
     }
 
     const maxHpHealable = Math.max(0, actor.system.attributes.hp.max - actor.system.attributes.hp.value);
     _dialogOpen = true;
-    _showAllocationDialog(actor, data.rawHealing, participants, maxHpHealable)
+    _showAllocationDialog(actor, rawHealing, participants, maxHpHealable)
       .finally(() => { _dialogOpen = false; });
-  });
+  };
 }

@@ -9,7 +9,7 @@
  * confirmation of 7 could still "explode" on the dialog's own new die.
  *
  * ── Where it runs ───────────────────────────────────────────────────────────
- * `pf1PostActionUse`, not a libWrapper. By then PF1 has rolled and animated the attack and its
+ * When the card has posted, not in a libWrapper. By then PF1 has rolled and animated the attack and its
  * confirmation, so the extra dice land after them in the right order, and the message exists to
  * record the count on. Rolling inside `addAttack` instead would put our dice on screen before the
  * confirmation that caused them.
@@ -18,16 +18,15 @@
  * Only attacks, by construction rather than by a check: it reads `chatAttack.critConfirm`, which
  * only exists inside the action-use attack pipeline. Skill checks, saves and ability checks never
  * produce one. PF1 also excludes combat maneuvers from crit confirmation
- * (`!this.action.isCombatManeuver`, chat-attack.mjs ~200), so CMB attacks cannot explode either.
+ * (ChatAttack#addAttack), so CMB attacks cannot explode either.
  *
- * A natural 1 cannot explode: the fumble path fabricates a confirmation on one, and a fumble is
- * not a threat.
+ * A natural 1 cannot explode: it gets a confirmation (pf1-pipeline.mjs), but it is not a threat.
  */
 
 import { MODULE_ID } from "../const.mjs";
 import { suppressionEnabled } from "../integrations/pf1-pipeline.mjs";
 import { setExplosions } from "../chat/card-mutate.mjs";
-import { onAttackCard } from "../integrations/sequential-attacks.mjs";
+import { onUseFinished } from "../common/action/use-finished.mjs";
 
 /** A keen weapon with a wide threat range can chain for a while; a runaway loop is a bug. */
 export const EXPLOSION_CAP = 10;
@@ -46,8 +45,7 @@ const CAP = EXPLOSION_CAP;
 export async function explodeFor(chatAttack, critRange) {
   if (!chatAttack?.hasCritConfirm) return { count: 0, rolls: [] };
 
-  // The fumble path fabricates a confirmation on a natural 1 so it renders; a fumble is not a
-  // threat, and whatever that confirmation rolls must not start a chain.
+  // A natural 1 has a confirmation too, but it is not a threat.
   if (chatAttack.attack?.isNat1) return { count: 0, rolls: [] };
 
   const first = chatAttack.critConfirm;
@@ -80,7 +78,7 @@ export async function explodeChain(first, formula, rollData, critRange) {
 
     const roll = new pf1.dice.D20RollPF(formula, rollData, { critical: critRange });
     await roll.evaluate();
-    roll.options.flavor = game.i18n.localize("PF1.CriticalConfirmation");
+    roll.options.flavor = _loc("PF1.Critical.Confirm");
     rolls.push(roll);
     previous = roll;
   }
@@ -124,11 +122,11 @@ async function onActionUse(actionUse, message) {
 }
 
 export function registerExplosion() {
-  onAttackCard(async (actionUse, message) => {
+  onUseFinished(`${MODULE_ID}.explosion`, async (actionUse, message) => {
     try {
       await onActionUse(actionUse, message);
     } catch (err) {
       console.error(`${MODULE_ID} | confirmation explosion failed:`, err);
     }
-  });
+  }, { per: "attack" });
 }

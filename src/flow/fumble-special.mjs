@@ -13,13 +13,14 @@
  *
  * ── The redirected attack ───────────────────────────────────────────────────
  * A real `item.use()` with a private use option, so the attack card, the attack roll and any crit
- * are all PF1's own. The option is read back in `pf1PreActionUse` to keep it to one attack, spend
- * no ammunition or charges (the fumbled attack already paid), and to stop a natural 1 on it from
- * raising another fumble — a fumble never chains.
+ * are all PF1's own. It asks for one attack at no charges, and the option is read back to spend no
+ * ammunition (the fumbled attack already paid) and to stop a natural 1 on it from raising another
+ * fumble: a fumble never chains.
  */
 
 import { MODULE_ID } from "../const.mjs";
 import { registerButtonType, addButtons, removeButton } from "../chat/card-buttons.mjs";
+import { isFumbleAttack } from "./fumble-attack.mjs";
 import { buffDelivery } from "./effect-apply.mjs";
 import { WIELDER_BUFF, offerWielderButtons } from "./weapon-stuck.mjs";
 
@@ -31,25 +32,14 @@ const WEAPON_STUCK = "fumble-weapon-stuck";
 /** Tables whose attacks travel, where reach says nothing about who is in the line of fire. */
 const RANGED_TABLES = ["thrown", "bows", "crossbows"];
 
-/** Whether an action use is a fumble's redirected attack. */
-export const isFumbleAttack = (actionUse) => !!actionUse?.shared?.useOptions?.[MODULE_ID]?.fumbleAttack;
-
-/**
- * Cut a redirected attack down to what a fumble buys: one attack, paid for already.
- *
- * Called from `pf1PreActionUse`, which runs after the attacks and their chat rows are generated and
- * before ammunition and charges are spent — the only point where both can still be changed.
- */
-export function trimFumbleAttack(actionUse) {
-  const shared = actionUse.shared;
-  shared.fullAttack = false;
-  shared.attacks = (shared.attacks ?? []).slice(0, 1);
-  if (Array.isArray(shared.chatAttacks)) shared.chatAttacks = shared.chatAttacks.slice(0, 1);
-  for (const atk of shared.attacks) {
+/* The redirected attack's ammunition was spent by the attack that fumbled. PF1 refuses an attack
+ * without ammunition before this point and spends it right after. */
+function spareAmmo(actionUse) {
+  if (!isFumbleAttack(actionUse)) return;
+  for (const atk of actionUse.shared.attacks ?? []) {
     atk.ammo = null;
-    atk.chargeCost = 0;
+    if (atk.chatAttack) atk.chatAttack.ammo = null;
   }
-  if (shared.rollData) shared.rollData.chargeCost = 0;
 }
 
 /**
@@ -137,7 +127,7 @@ async function reattack(descriptor, { message }) {
       (!allyOnly || t.document.disposition === disposition)
   );
   if (!candidates.length) {
-    ui.notifications.info(`${MODULE_ID}: nobody for ${token.name}'s attack to land on — nothing comes of it.`);
+    ui.notifications.info(`${MODULE_ID}: nobody for ${token.name}'s attack to land on. Nothing comes of it.`);
     await removeButton(message, descriptor.id);
     return;
   }
@@ -176,7 +166,8 @@ async function attackWith({ token, item, action, victim }) {
       skipDialog: true,
       token: token.document,
       cost: 0,
-      options: { [MODULE_ID]: { fumbleAttack: true } },
+      fullAttack: false,
+      [MODULE_ID]: { fumbleAttack: true },
     });
   } catch (err) {
     console.error(`${MODULE_ID} | the redirected attack failed:`, err);
@@ -202,7 +193,7 @@ function withinReach(token, other, action) {
   } catch {
     return false;
   }
-  const toFeet = (value) => pf1.utils.convertDistanceBack(value)[0];
+  const toFeet = (value) => pf1.utils.getStandardDistance(value)[0];
   const reach = toFeet(action.getRange({ type: "single", rollData }));
   const minimum = toFeet(action.getRange({ type: "min", rollData })) || 0;
   if (!(reach > 0)) return false;
@@ -276,7 +267,7 @@ async function weaponDamage(descriptor, { message }) {
   if (!item) return missingWeapon();
 
   const damage = Number(descriptor.data?.total) || 0;
-  const hardness = Number(item.system.hardness?.total ?? item.system.hardness) || 0;
+  const hardness = Number(item.system.hardness?.total) || 0;
   const loss = Math.max(0, damage - hardness);
 
   if (!loss) {
@@ -288,7 +279,7 @@ async function weaponDamage(descriptor, { message }) {
   } else {
     const value = Math.max(0, item.system.hp.value - loss);
     await item.update({ "system.hp.value": value });
-    ui.notifications.info(`${MODULE_ID}: ${item.name} takes ${loss} (${damage} less hardness ${hardness}) — ${value}/${item.system.hp.max} hp.`);
+    ui.notifications.info(`${MODULE_ID}: ${item.name} takes ${loss} (${damage} less hardness ${hardness}): ${value}/${item.system.hp.max} hp${item.system.isBroken ? ", broken" : ""}.`);
   }
   await removeButton(message, descriptor.id);
 }
@@ -342,6 +333,7 @@ function missingWeapon() {
 }
 
 export function registerFumbleSpecials() {
+  Hooks.on("pf1.action.prepared", spareAmmo);
   registerButtonType(REATTACK, reattack);
   registerButtonType(WEAPON_DAMAGE, weaponDamage);
   registerButtonType(WEAPON_BROKEN, weaponBroken);

@@ -9,7 +9,32 @@
 
 ## [Unreleased]
 
+**Needs Foundry v14 and PF1 v12.** The first time a GM opens the world, skill checks in buff
+actions' On Use sections switch to PF1's new skill names; the README has the call for compendiums.
+
+### Changed for Foundry v14 and PF1 v12
+- **Settings on individual actions survive the update from PF1 v11.** Have this module on the first
+  time the world loads on v12.
+- **A natural 1's confirmation is PF1's own roll,** with the same bonuses as a critical's. With PF1's
+  *Critical Confirmation Rolls* setting off, none is rolled; **Resolve Fumble** still appears.
+- **The confirmation's dialog is PF1's new roll dialog,** with one Roll button.
+- **Two GMs online no longer both answer a player's request,** and a request made with no GM online
+  says so instead of waiting forever.
+- **Buttons sit at the end of the attack card,** not in the first attack's box.
+- **A magic item destroyed in any way offers its surge,** also when its hit points are changed from
+  the item's own sheet.
+- **Lethal Blow** opens on the damage type of the attack.
+- With pf1-sequential-attacks, a spell cast as several cards is still checked for wild magic once.
+
+### Fixed
+- **Deferred critical damage rolls with what the attack had.** Fired magic ammunition, bonuses that
+  depend on the conditionals ticked in the dialog, roll data added during the attack, and abilities
+  lent to the weapon for that attack were left out when critical damage was rolled from the card.
+  Attacks made before the update still roll without them.
+
 ### Added
+- **`pf1CriticalEffects.keepCritInputs`,** a hook for modules whose damage bonuses exist only during
+  the attack. See the README.
 - **Save Against on On Use saves.** A buff action's On Use saving throw can say what it is against
   (poison, disease, ...), so bonuses against it apply. Needs PF1 Roll Requests and a module that
   provides the categories (astora-mod).
@@ -213,6 +238,13 @@
   (One Eye)*, which is a different buff from *Permanently Blinded*.
 
 ### Fixed
+- **Deferred critical damage counts everything the attack had.** Power Attack, Deadly Aim, the damage
+  bonus typed in the attack dialog, and conditional modifiers ticked there were left out.
+- **The right multiplier on a full attack.** A ×3 or ×4 weapon could deal ×2 damage when the last
+  attack of the full attack wasn't a threat.
+- **Secondary natural attacks count as secondary** in a critical's Power roll.
+- **A player's treatment checks work.** A Heal check started by a player (dedicated healing, or an On
+  Use skill check) was ignored even when it passed.
 - **The free attempt to pull a lodged weapon is used up when it fails.** The card button could be
   clicked again until it succeeded.
 - **The victim pulling the weapon out clears the attacker's side too.** It used to leave *Weapon

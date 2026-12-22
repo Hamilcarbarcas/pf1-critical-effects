@@ -8,11 +8,10 @@
 import { MODULE_ID } from "../const.mjs";
 import { SURGE_TABLES } from "../catalog/schema.mjs";
 import { makeCollapsible } from "../common/sheet/collapse.mjs";
+import { registerSheetSection } from "../common/sheet/inject.mjs";
 import { WILD_FLAG } from "../wild/wild-magic.mjs";
 
 const TEMPLATE = `modules/${MODULE_ID}/src/apps/wild-magic-section.hbs`;
-/** De-dup marker, per feature. */
-const SECTION_CLASS = "ce-wm-section";
 
 const L = (key) => game.i18n.localize(`CRITICAL_EFFECTS.WildMagic.Section.${key}`);
 
@@ -41,16 +40,9 @@ function readInput(el) {
   return el.value;
 }
 
-async function injectSection(app, html) {
-  const item = app.item ?? app.document;
-  if (item?.type !== "buff") return;
-
-  const root = html instanceof HTMLElement ? html : html?.[0];
-  const tab = root?.querySelector('.tab[data-tab="advanced"]');
-  if (!tab || tab.querySelector(`.${SECTION_CLASS}`)) return;
-
-  const cfg = getConfig(item);
-  const rendered = await foundry.applications.handlebars.renderTemplate(TEMPLATE, {
+function renderSection(app) {
+  const cfg = getConfig(app.item);
+  return foundry.applications.handlebars.renderTemplate(TEMPLATE, {
     cfg,
     active: !!cfg.mode,
     isCheck: cfg.mode === "check",
@@ -61,17 +53,14 @@ async function injectSection(app, html) {
     },
     tables: Object.fromEntries(SURGE_TABLES.map((k) => [k, game.i18n.localize(`CRITICAL_EFFECTS.Surge.Table.${k}`)])),
   });
-  if (tab.querySelector(`.${SECTION_CLASS}`)) return; // another render landed while awaiting
+}
 
-  const holder = document.createElement("div");
-  holder.innerHTML = rendered;
-  const section = holder.firstElementChild;
-  tab.append(section);
+function activateSection(app, section) {
+  const { item } = app;
+  const cfg = getConfig(item);
 
   for (const input of section.querySelectorAll(".ce-wm-input")) {
-    input.addEventListener("change", (event) => {
-      // Unnamed fields: kept out of the sheet's own submit.
-      event.stopPropagation();
+    input.addEventListener("change", () => {
       const field = input.dataset.field;
       if (field) setConfig(item, { [field]: readInput(input) }).catch((err) => console.error(`${MODULE_ID} | wild magic section failed`, err));
     });
@@ -88,7 +77,12 @@ async function injectSection(app, html) {
 }
 
 export function registerWildMagicSection() {
-  Hooks.on("renderItemSheetPF", (app, html) => {
-    injectSection(app, html).catch((err) => console.error(`${MODULE_ID} | wild magic section failed`, err));
+  registerSheetSection({
+    id: `${MODULE_ID}.wild-magic`,
+    host: "item",
+    part: "advanced",
+    when: (app) => app.item?.type === "buff",
+    render: renderSection,
+    activate: activateSection,
   });
 }

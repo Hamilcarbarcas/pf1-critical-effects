@@ -56,9 +56,8 @@ export function buildContext({ actionUse = null, chatAttack = null, target = nul
       // beast and aberrant location tables are generated from it, so it travels with the anatomy.
       limbConfig: manual.limbConfig ?? limbConfigFor(targetActor),
       hp: hpOf(targetActor),
-      conditions: conditionsOf(targetActor),
 
-      // Numeric severity reduction, not a boolean (§5.1). PF1 v11 models no such thing, so this
+      // Numeric severity reduction, not a boolean (§5.1). PF1 models no such thing, so this
       // is ours: set flags.<module>.critImmunity to the number of bands a target shrugs off.
       critImmunity: Number(manual.critImmunity ?? targetActor?.getFlag?.(MODULE_ID, "critImmunity") ?? 0) || 0,
 
@@ -68,10 +67,6 @@ export function buildContext({ actionUse = null, chatAttack = null, target = nul
        * (integrations/defense-manager.mjs). False when that module is absent. */
       critImmune: manual.critImmune ?? isCritImmune(targetActor),
       critImmuneSources: manual.critImmuneSources ?? critImmunitySources(targetActor),
-
-      // v11 stores DR as free text (`system.traits.dr` is split on a regex for display), so it
-      // cannot be reduced to a number here. Surfaced raw for a GM to read; nothing branches on it.
-      dr: targetActor?.system?.traits?.dr ?? null,
 
       // PF1 does not model armour per body slot, so there is nothing to read (§10). The field
       // exists so the armour-sacrifice mechanic has a defined home when it is built.
@@ -94,7 +89,7 @@ export function buildContext({ actionUse = null, chatAttack = null, target = nul
 const resolveActor = (t) => t?.actor ?? (t?.documentName === "Actor" ? t : null) ?? null;
 const resolveToken = (t) => (t?.documentName === "Token" ? t : t?.document ?? null);
 
-/** v11 stores size as a numeric index into pf1.config.sizeChart, so deltas are subtractions. */
+/** PF1 stores size as a numeric index into pf1.config.sizeChart, so deltas are subtractions. */
 const sizeOf = (actor) => {
   const value = actor?.system?.traits?.size?.value;
   return Number.isFinite(value) ? value : null;
@@ -105,11 +100,6 @@ const hpOf = (actor) => {
   return hp ? { value: hp.value ?? null, max: hp.max ?? null, temp: hp.temp ?? 0 } : null;
 };
 
-const conditionsOf = (actor) => {
-  const conditions = actor?.system?.conditions ?? {};
-  return new Set(Object.entries(conditions).filter(([, on]) => on).map(([id]) => id));
-};
-
 /**
  * Crit multiplier and threat range, after the broken-condition clamp.
  *
@@ -118,11 +108,10 @@ const conditionsOf = (actor) => {
  * live action — the manual resolver has no ChatAttack to read it off.
  */
 function critProfile(action, item, manual = {}) {
-  const data = action?.data ?? action ?? {};
-  let critMult = manual.critMult ?? data.ability?.critMult ?? 2;
-  let critRange = manual.critRange ?? data.ability?.critRange ?? 20;
+  let critMult = manual.critMult ?? action?.ability?.critMult ?? 2;
+  let critRange = manual.critRange ?? action?.ability?.critRange ?? 20;
 
-  if (item?.system?.broken) {
+  if (item?.system?.isBroken) {
     critMult = Math.min(critMult, 2);
     critRange = 20;
   }
@@ -150,8 +139,7 @@ export function weaponClassFor(item, action, actor = null) {
   if (!item) return null;
 
   if (item.type === "attack" && item.system?.subType === "natural") {
-    const primary = item.system?.primaryAttack !== false;
-    if (!primary) return "naturalSecondary";
+    if (action?.naturalAttack?.primary === false) return "naturalSecondary";
 
     const others = (actor?.items ?? []).filter(
       (i) => i.id !== item.id && i.type === "attack" && i.system?.subType === "natural"
@@ -159,7 +147,7 @@ export function weaponClassFor(item, action, actor = null) {
     return others.length === 0 ? "naturalSole" : "naturalPrimary";
   }
 
-  // Held weapons: PF1 v11 uses `weaponSubtype` of light | 1h | 2h | ranged. A two-handed melee
+  // Held weapons: PF1 uses `weaponSubtype` of light | 1h | 2h | ranged. A two-handed melee
   // weapon earns the +1; ranged weapons fall through with no modifier of their own.
   switch (item.system?.weaponSubtype) {
     case "light": return "light";

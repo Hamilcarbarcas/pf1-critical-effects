@@ -4,7 +4,10 @@
     "PREFIX": "ce-"
   },
   "files": [
+    "action/use-finished.mjs",
+    "migration/keep-ids.mjs",
     "sheet/collapse.mjs",
+    "sheet/inject.mjs",
     "sheet/kit.css",
     "sheet/save-against.mjs"
   ]

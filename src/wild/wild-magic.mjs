@@ -12,7 +12,7 @@
  *
  * The flow, on any spell, spell-like ability, or magic item activation:
  *
- *   1. caster's client   pf1PostActionUse: gather the sources around the caster, and stamp what
+ *   1. caster's client   the card posts: gather the sources around the caster, and stamp what
  *                        they call for on the action's card.
  *   2. GM's client       updateChatMessage: an "always" source gets a Roll Wild Surge button; a
  *                        "check" source gets the caster level check embedded on the card (a
@@ -26,7 +26,8 @@
  */
 
 import { MODULE_ID } from "../const.mjs";
-import { onAttackCard } from "../integrations/sequential-attacks.mjs";
+import { onUseFinished } from "../common/action/use-finished.mjs";
+import { cardRoot } from "../chat/card-root.mjs";
 import { embedAvailable } from "../flow/save-request.mjs";
 import { party, spellContext } from "./surge-flow.mjs";
 import { offerSurge, withdrawOffer, hasOffer } from "./surge-offer.mjs";
@@ -55,7 +56,7 @@ export function magicKind(item, action) {
   if (!item) return null;
   if (item.type === "spell") return "spell";
   if (item.type === "consumable" && MAGIC_CONSUMABLES.has(item.system?.subType)) return "item";
-  const actionType = action?.actionType ?? action?.data?.actionType ?? null;
+  const actionType = action?.actionType ?? null;
   if (Number(item.system?.cl) > 0 && !WEAPON_ACTIONS.has(actionType)) return "item";
   return null;
 }
@@ -77,21 +78,10 @@ function normalize(raw, name) {
   };
 }
 
-/** The regions a token stands in. v13 tracks them on the token; the polygon test is a fallback. */
-function regionsOf(token) {
-  if (token?.regions) return [...token.regions];
-  const scene = token?.parent;
-  if (!scene) return [];
-  const { width = 1, height = 1 } = token;
-  const size = scene.grid?.size ?? 100;
-  const point = { x: token.x + (width * size) / 2, y: token.y + (height * size) / 2, elevation: token.elevation ?? 0 };
-  return scene.regions.filter((r) => r.testPoint?.(point));
-}
-
 /** Every wild magic source on a caster: zones it stands in and buffs it has active. */
 export function sourcesFor(token, actor = token?.actor) {
   const sources = [];
-  for (const region of regionsOf(token)) {
+  for (const region of token?.regions ?? []) {
     for (const behavior of region.behaviors ?? []) {
       if (behavior.type !== BEHAVIOR_TYPE || behavior.disabled) continue;
       const source = normalize(behavior.system, region.name || i18n("Zone"));
@@ -129,17 +119,18 @@ export function callFor(sources, { kind, isAttack, spellLevel }) {
 
 // --- 1. the cast ------------------------------------------------------------------------
 
-/* Action uses already checked. A spell split over several sequential-attack cards (a multi-ray
- * spell, one card per ray) is still one cast, so it is checked once, on its first card. */
+/* Casts already checked. A spell split over several sequential-attack cards (a multi-ray spell, one
+ * card and one action use per ray) is still one cast, so it is checked once, on its first card. */
 const checked = new WeakSet();
+const castOf = (actionUse) => actionUse?.shared?.useOptions?.sequentialAttacks?.block ?? actionUse;
 
 async function onCast(actionUse, message) {
-  if (!message?.isOwner || !actionUse || checked.has(actionUse)) return;
+  if (!message?.isOwner || !actionUse || checked.has(castOf(actionUse))) return;
   const item = actionUse?.shared?.item ?? actionUse?.item;
   const action = actionUse?.shared?.action ?? actionUse?.action;
   const kind = magicKind(item, action);
   if (!kind) return;
-  if (message.getFlag(MODULE_ID, WILD_FLAG)) return; // a sequential attack's later card, say
+  if (message.getFlag(MODULE_ID, WILD_FLAG)) return;
 
   const token = actionUse.shared?.token?.document ?? actionUse.shared?.token ?? item.actor?.getActiveTokens?.(false, true)?.[0] ?? null;
   if (!token) return;
@@ -150,7 +141,7 @@ async function onCast(actionUse, message) {
     isAttack: !!action?.hasAttack,
     spellLevel: spell?.level,
   });
-  checked.add(actionUse);
+  checked.add(castOf(actionUse));
   if (!call) return;
 
   await message.setFlag(MODULE_ID, WILD_FLAG, {
@@ -261,7 +252,7 @@ function renderBlock(message, root) {
     }
   }
   block.append(el("div", "ce-wild-magic-buttons"));
-  (root.querySelector(".chat-card") ?? root.querySelector(".message-content") ?? root).appendChild(block);
+  cardRoot(root).appendChild(block);
 }
 
 // --- the region behavior --------------------------------------------------------------------
@@ -298,13 +289,13 @@ export function registerWildMagicBehavior() {
 
 /** Register before card-buttons: the offer mounts inside the block this draws. */
 export function registerWildMagic() {
-  onAttackCard(async (actionUse, message) => {
+  onUseFinished(`${MODULE_ID}.wild-magic`, async (actionUse, message) => {
     try {
       await onCast(actionUse, message);
     } catch (err) {
       console.error(`${MODULE_ID} | checking for wild magic failed:`, err);
     }
-  });
+  }, { per: "attack" });
 
   Hooks.on("updateChatMessage", (message, changed) => {
     if (!game.users.activeGM?.isSelf) return;
@@ -325,9 +316,7 @@ export function registerWildMagic() {
     if (message) settle(message, result?.total).catch((err) => console.error(`${MODULE_ID} | re-checking the amended wild magic check failed:`, err));
   });
 
-  Hooks.on("renderChatMessageHTML", (message, html) => {
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     try {
       renderBlock(message, root);
     } catch (err) {

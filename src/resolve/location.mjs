@@ -132,7 +132,7 @@ export function appendagesFor(actor, data = getAnatomyData()) {
   return clean(data?.default?.appendages ?? []);
 }
 
-/** v11 stores these as a Set of creature-type keys. */
+/** PF1 stores these as a Set of creature-type keys. */
 const creatureTypesOf = (actor) => actor?.system?.traits?.creatureTypes?.standard ?? [];
 
 /**
@@ -366,7 +366,7 @@ export async function saveLimbConfig(target, patch = {}) {
    * it on an anatomy-only save would throw away a layout that had not been migrated yet. */
   const superseded = Array.isArray(patch.beastLimbs) && Array.isArray(patch.appendages);
   if (superseded && Array.isArray(actor.getFlag(MODULE_ID, "limbs"))) {
-    update[`flags.${MODULE_ID}.-=limbs`] = null;
+    update[`flags.${MODULE_ID}.limbs`] = _del;
   }
 
   await actor.update(update);

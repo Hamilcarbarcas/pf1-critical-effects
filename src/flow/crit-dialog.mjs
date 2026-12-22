@@ -184,7 +184,7 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
          * attacker's hands when this landed, which is what decides whether a stuck weapon tethers
          * them together. Asked of the action rather than the weapon because a thrown dagger is a
          * `light` weapon and an `rwak` attack, and only the second of those is the truth. */
-        actionType: context?.attacker?.action?.data?.actionType ?? context?.attacker?.action?.actionType ?? null,
+        actionType: context?.attacker?.action?.actionType ?? null,
       },
     };
 
@@ -938,5 +938,5 @@ export function startCritResolution({ context, sourceMessageId = null, attackInd
     console.error(`${MODULE_ID} | crit-dialog: resolutions are opened GM-side`);
     return null;
   }
-  return new CritResolution({ context, sourceMessageId, attackIndex, choice }).render(true);
+  return new CritResolution({ context, sourceMessageId, attackIndex, choice }).render({ force: true });
 }

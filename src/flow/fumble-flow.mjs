@@ -1,8 +1,7 @@
 /* Fumble path, end to end (DESIGN.md §7.1).
  *
- *   1. pf1PreActionUse   — force a confirmation roll on a natural 1 (migrated from astora-mod's
- *                          critical-fumble.mjs). Synchronous, so Dice So Nice sees the die.
- *   2. pf1PostActionUse  — attach a "Resolve Fumble" button to the attack card.
+ *   1. the attack roll   – a natural 1 gets a confirmation roll (integrations/pf1-pipeline.mjs).
+ *   2. the card posts    – attach a "Resolve Fumble" button to the attack card.
  *   3. click             — GM picks the attack type (pre-selected from the weapon).
  *   4. draw              — a targeted 1d20 roll request carrying the table, which the PLAYER
  *                          clicks to roll. Posting it ends the GM's turn in the flow.
@@ -38,10 +37,11 @@ import { postFumbleDraw, totalFromResult, DRAW_FLAG } from "../integrations/roll
 import { gmRequest } from "../integrations/socket.mjs";
 import { attachExecution, attackerRollData, resolveExecution } from "./execution.mjs";
 import { FUMBLE_SAVE_SLOT, removeSave } from "./save-request.mjs";
-import { isFumbleAttack, trimFumbleAttack, offerSpecialButtons } from "./fumble-special.mjs";
+import { offerSpecialButtons } from "./fumble-special.mjs";
+import { isFumbleAttack } from "./fumble-attack.mjs";
 import { showDice } from "../resolve/dice.mjs";
 import { displayName } from "../integrations/token-randomizer.mjs";
-import { onAttackCard } from "../integrations/sequential-attacks.mjs";
+import { onUseFinished } from "../common/action/use-finished.mjs";
 import { isDeferred } from "./confirm-deferral.mjs";
 import { canOfferLuck, partyActor, spendOneLuck } from "./luck.mjs";
 import { isSpellItem, spellContext, startSurgeDraw, surgeTarget } from "../wild/surge-flow.mjs";
@@ -57,65 +57,6 @@ const REROLL_FLAG = "fumbleReroll";
 
 /** Where the luck reroll button sits: just under the result's header. */
 const LUCK_MOUNT = `.${FUMBLE_RESULT_CLASS} .ce-fumble-luck`;
-
-// --- 1. forced confirmation on a natural 1 ----------------------------------
-
-/* Migrated verbatim in behaviour from astora-mod/scripts/critical-fumble.mjs. It must stay
- * synchronous: PF1 hands the roll pool to Dice So Nice later in the same pass, and an async
- * hook would miss that window, so the die would never animate. */
-function forceFumbleConfirmation(actionUse) {
-  for (const [idx, atk] of (actionUse.shared.attacks ?? []).entries()) {
-    const chatAttack = atk.chatAttack;
-    if (!chatAttack?.attack?.isNat1) continue;
-
-    const rollData = chatAttack.rollData;
-    const confirmParts = [];
-
-    if (rollData.critConfirmBonus !== 0) {
-      confirmParts.push(`@critConfirmBonus[${game.i18n.localize("PF1.CriticalConfirmation")}]`);
-    }
-    const ccKeys = pf1.documents.actor.changes.getChangeFlat.call(chatAttack.actor, "critConfirm");
-    for (const ccKey of ccKeys) {
-      chatAttack.actor?.sourceDetails[ccKey]?.forEach((c) => confirmParts.push(`(${c.value})[${c.name}]`));
-    }
-    const conditionalParts = actionUse._getConditionalParts(atk, { index: idx });
-    if (conditionalParts["attack.crit"]?.length) confirmParts.push(...conditionalParts["attack.crit"]);
-
-    const baseFormula = standardConfirmFormula(chatAttack.attack);
-    const formula = confirmParts.length ? `${baseFormula}+${confirmParts.join("+")}` : baseFormula;
-
-    const roll = new pf1.dice.D20RollPF(formula, rollData, {
-      critical: actionUse.shared.action.critRange,
-    });
-    roll.evaluate({ async: false });
-    roll.options.flavor = game.i18n.localize("PF1.CriticalConfirmation");
-
-    chatAttack.critConfirm = roll;
-    chatAttack.hasCritConfirm = true;
-  }
-}
-
-/**
- * The attack's formula with its d20 forced back to a plain `1d20`, keeping every bonus term.
- *
- * PF1's attack dialog can replace the d20 with any formula — `20`, `2d20kh` — held in
- * `rollData.d20` and spliced in as the FIRST term of the attack roll (which is exactly what
- * `D20RollPF#d20` reads). Reusing the attack's formula verbatim would carry that override into
- * the confirmation, so an override bought with one roll would pay for two.
- *
- * Only the d20 slot is replaced; the size, ability, BAB and situational terms are kept as they
- * are, flavour and all, so the confirmation's breakdown still reads like the attack's.
- *
- * The mirror of this for critical confirmations is in integrations/pf1-pipeline.mjs — that one
- * has to be a libWrapper, since PF1 rolls those itself.
- */
-export function standardConfirmFormula(attackRoll) {
-  if (!attackRoll) return pf1.dice.D20RollPF.standardRoll;
-  if (attackRoll.isNormal) return attackRoll.formula; // already a plain d20; nothing to strip
-
-  const standard = new foundry.dice.terms.Die({ number: 1, faces: 20 });
-  return pf1.dice.D20RollPF.getFormula([standard, ...attackRoll.terms.slice(1)]);
-}
 
 // --- 2. attach the button ---------------------------------------------------
 
@@ -141,14 +82,12 @@ export function inferAttackType(item, action) {
   if (isSpellItem(item, action)) return SPELL_CHOICE;
   if (item?.type === "attack" && item.system?.subType === "natural") return "natural";
 
-  const groups = item?.system?.weaponGroups?.value ?? item?.system?.weaponGroups?.base ?? [];
-  const list = Array.isArray(groups) ? groups : Object.keys(groups ?? {});
-
-  const actionType = action?.data?.actionType ?? action?.actionType;
+  const groups = item?.system?.weaponGroups;
+  const actionType = action?.actionType;
   if (actionType === "twak" || actionType === "rsak") return "thrown";
-  if (actionType === "rwak") return list.includes("crossbows") ? "crossbows" : "bows";
+  if (actionType === "rwak") return groups?.has("crossbows") ? "crossbows" : "bows";
 
-  if (/\bunarmed\b/i.test(item?.name ?? "") || list.includes("close")) return "unarmed";
+  if (/\bunarmed\b/i.test(item?.name ?? "") || groups?.has("close")) return "unarmed";
   return "melee";
 }
 
@@ -181,7 +120,7 @@ async function attachFumbleButton(actionUse, message) {
       count: fumbles.length,
       itemId: item?.id ?? null,
       actionId: action?.id ?? null,
-      defenderTokenUuid: actionUse.shared?.targets?.[0]?.document?.uuid ?? null,
+      defenderTokenUuid: [...(actionUse.shared?.targets ?? [])][0]?.document?.uuid ?? null,
     },
   }]);
 }
@@ -558,23 +497,13 @@ function resolveToken(descriptor, message) {
 // --- registration -----------------------------------------------------------
 
 export function registerFumbleFlow() {
-  Hooks.on("pf1PreActionUse", (actionUse) => {
-    try {
-      // A fumble's own redirected attack: one swing, already paid for, and it cannot fumble.
-      if (isFumbleAttack(actionUse)) return trimFumbleAttack(actionUse);
-      forceFumbleConfirmation(actionUse);
-    } catch (err) {
-      console.error(`${MODULE_ID} | fumble confirmation failed:`, err);
-    }
-  });
-
-  onAttackCard(async (actionUse, message) => {
+  onUseFinished(`${MODULE_ID}.fumble`, async (actionUse, message) => {
     try {
       await attachFumbleButton(actionUse, message);
     } catch (err) {
       console.error(`${MODULE_ID} | attaching the fumble button failed:`, err);
     }
-  });
+  }, { per: "attack" });
 
   // Global rather than per-request, so a pending draw survives a GM reload.
   Hooks.on("pf1RollRequests.rollComplete", async (payload) => {

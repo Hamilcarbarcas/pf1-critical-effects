@@ -14,7 +14,8 @@ you always get a named result with its description on the card.
 
 | | Module | Without it |
 |---|---|---|
-| **System** | `pf1` (v11.10+) | — |
+| **Foundry** | v14 | – |
+| **System** | `pf1` (v12.0+) | – |
 | **Required** | `lib-wrapper` | The module does not function. |
 | **Required** | `pf1-roll-requests` | Resolutions cannot post their dice. Its *embedded requests* API is what puts a save on a result card; an older copy still works, and the save shows as a printed DC to be rolled by hand. |
 | **Recommended** | `pf1-bleed-effects` | Everything runs; the bleed an effect describes ("2d6 bleed") stays prose and has to be tracked and rolled by hand. |
@@ -328,6 +329,19 @@ critical hit to match the house rule that damage and effect are alternatives:
 It's implemented as a libWrapper wrapper on PF1's damage pass. It touches core combat behaviour,
 so it ships off — turn it on deliberately, and turn it off if anything looks wrong. Requires a
 reload either way.
+
+**Modules that add to damage only while an attack is being used** can keep what a deferred roll
+needs. The hook runs as the attack's critical damage is put off:
+
+```js
+Hooks.on("pf1CriticalEffects.keepCritInputs", (chatAttack, kept) => {
+  kept.shared.myModule = { bonus: chatAttack.shared.myModuleBonus };
+});
+```
+
+`kept.rollData` is added to the action's roll data for the deferred roll, and `kept.shared` is its
+`shared`. Both are stored on the chat message, so keep plain data only. Values the use added to the
+top level of its roll data, the ticked conditionals, and the fired ammunition are kept already.
 
 ### Resolving a critical effect by hand
 
@@ -785,6 +799,17 @@ Effect and fumble **content** is not in a compendium at all. It lives in version
 compendium round-trip. Earlier versions also shipped a Journal pack for the prose and a RollTable
 pack for the browsable tables; both were removed in favour of the JSON, because a second copy that
 nothing reads is a second place for the content to be wrong.
+
+## Updating from Foundry v13
+
+Nothing to do for a world: the first time a GM opens it, skill checks set in a buff action's **On
+Use** section switch to PF1's new skill names. For compendiums, unlock them and run in the console:
+
+```js
+await game.criticalEffects.migrate({ packs: true, dryRun: false });
+```
+
+Attack cards from before the update still work.
 
 ## For GMs and developers
 

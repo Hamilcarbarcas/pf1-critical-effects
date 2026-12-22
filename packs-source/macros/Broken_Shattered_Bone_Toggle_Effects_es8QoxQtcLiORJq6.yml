@@ -15,7 +15,7 @@ command: |-
   if (state) {
     if (item.name === "Shattered Neck") {
       await actor.update({ "system.attributes.hp.value": 0 });
-      actor.rollSavingThrow("fort", { skipDialog: false, dc: 20 });
+      actor.system.rollSave("fort", { skipDialog: false, dc: 20 });
 
     } else if (item.name === "Broken Neck") {
       const { value: hp, nonlethal } = actor.system.attributes.hp;
@@ -25,18 +25,18 @@ command: |-
       await actor.update({ "system.attributes.hp.value": 0 });
 
       const intRoll = await new Roll("2d4").evaluate();
-      await intRoll.toMessage({ flavor: "Broken Skull — Intelligence Damage" });
+      await intRoll.toMessage({ flavor: "Broken Skull: Intelligence Damage" });
       await actor.update({ "system.abilities.int.damage": actor.system.abilities.int.damage + intRoll.total });
 
       const wisRoll = await new Roll("2d4").evaluate();
-      await wisRoll.toMessage({ flavor: "Broken Skull — Wisdom Damage" });
+      await wisRoll.toMessage({ flavor: "Broken Skull: Wisdom Damage" });
       await actor.update({ "system.abilities.wis.damage": actor.system.abilities.wis.damage + wisRoll.total });
 
     } else if (item.name === "Shattered Skull") {
-      actor.rollSavingThrow("fort", { skipDialog: false, dc: 20 }).then(async (saveResult) => {
+      actor.system.rollSave("fort", { skipDialog: false, dc: 20 }).then(async (saveResult) => {
         if (!saveResult) return;
 
-        const total = saveResult.rolls?.[0]?.total;
+        const total = saveResult.roll?.total;
         if (total === undefined) return ui.notifications.warn("Could not read fort save result.");
 
         if (total < 20) return; // user handles death on failure
@@ -44,11 +44,11 @@ command: |-
         await actor.update({ "system.attributes.hp.value": 0 });
 
         const intRoll = await new Roll("4d4").evaluate();
-        await intRoll.toMessage({ flavor: "Shattered Skull — Intelligence Damage" });
+        await intRoll.toMessage({ flavor: "Shattered Skull: Intelligence Damage" });
         await actor.update({ "system.abilities.int.damage": actor.system.abilities.int.damage + intRoll.total });
 
         const wisRoll = await new Roll("4d4").evaluate();
-        await wisRoll.toMessage({ flavor: "Shattered Skull — Wisdom Damage" });
+        await wisRoll.toMessage({ flavor: "Shattered Skull: Wisdom Damage" });
         await actor.update({ "system.abilities.wis.damage": actor.system.abilities.wis.damage + wisRoll.total });
       });
     }

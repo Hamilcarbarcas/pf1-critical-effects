@@ -41,7 +41,7 @@ flags:
         onSuccess: end
         replaceWith: null
         save: fort
-        skill: hea
+        skill: heal
   pf1-improved-energy-drain:
     staticEnabled: false
     staticLevels: 0

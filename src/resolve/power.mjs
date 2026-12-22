@@ -63,7 +63,7 @@ export function shiftGrade(grade, steps) {
 /**
  * **Flat** modifier from the size difference between attacker and target (concept §4 step 3).
  *
- * PF1 v11 stores `system.traits.size.value` as a numeric index into `pf1.config.sizeChart`, so one
+ * PF1 stores `system.traits.size.value` as a numeric index into `pf1.config.sizeChart`, so one
  * category of difference is one integer — the delta is a plain subtraction. A larger attacker adds.
  *
  * This used to shift the grade a tier per category and now adds to the total instead; the weapon

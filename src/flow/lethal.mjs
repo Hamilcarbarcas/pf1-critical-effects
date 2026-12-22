@@ -111,11 +111,12 @@ function totalDamageOf(message) {
 
 /** The card's weapon damage type, for pre-selecting the draw. */
 function damageTypeOf(message) {
-  const action = message.system?.action ?? null;
-  // `part.types` is a Set of PF1 registry ids since v11; the older `type.values` accessor is a
-  // deprecation shim that logs on every read.
-  const types = action?.damage?.parts?.flatMap((p) => [...(p?.types ?? [])]) ?? [];
-  return types.find((t) => DAMAGE_TYPES.includes(t)) ?? null;
+  for (const roll of message.systemRolls?.attacks?.[0]?.damage ?? []) {
+    for (const type of roll?.damageType?.types ?? []) {
+      if (DAMAGE_TYPES.includes(type)) return type;
+    }
+  }
+  return null;
 }
 
 /** Offer a lethal draw on an attack card whose damage could have killed something. */

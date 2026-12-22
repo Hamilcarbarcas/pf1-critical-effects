@@ -16,6 +16,7 @@
  */
 
 import { MODULE_ID } from "../const.mjs";
+import { plainShared } from "../integrations/pf1-pipeline.mjs";
 
 /**
  * Roll every part of an entry's `damage`, in order.
@@ -54,11 +55,11 @@ export async function rollDamage(parts, rollData = {}) {
  * The fumbling attack's own damage, rolled now, in the same stored shape as an entry's damage.
  *
  * A fumble that hurts the fumbler or their weapon deals *the attack's* damage (§4, "Specials"), so
- * this asks PF1 for it — `ItemAction#rollDamage` is the normal, non-critical roll with every bonus
+ * this asks PF1 for it – `Action#rollDamage` is the normal, non-critical roll with every bonus
  * the action would have had — rather than re-deriving a formula. `minimize` re-evaluates the same
  * rolls at their lowest, floored at PF1's minimum of 1 for the whole instance.
  *
- * @param {ItemAction} action
+ * @param {pf1.models.components.Action} action
  * @param {object} [opts]
  * @param {boolean} [opts.minimize]
  * @returns {Promise<{ parts: object[], total: number, rolls: Roll[] }|null>} null when there is
@@ -69,7 +70,7 @@ export async function rollActionDamage(action, { minimize = false } = {}) {
 
   let rolled;
   try {
-    rolled = await action.rollDamage({ data: action.getRollData() });
+    rolled = await action.rollDamage({ data: action.getRollData(), shared: plainShared(action) });
   } catch (err) {
     console.error(`${MODULE_ID} | could not roll ${action.item?.name ?? "the attack"}'s damage:`, err);
     return null;

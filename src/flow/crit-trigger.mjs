@@ -19,7 +19,8 @@ import { isCritImmune, critImmunitySources } from "../integrations/defense-manag
 import { displayName } from "../integrations/token-randomizer.mjs";
 import { startCritResolution } from "./crit-dialog.mjs";
 import { offerLethalButton } from "./lethal.mjs";
-import { onAttackCard } from "../integrations/sequential-attacks.mjs";
+import { critMultOf } from "../integrations/pf1-pipeline.mjs";
+import { onUseFinished } from "../common/action/use-finished.mjs";
 import { isDeferred } from "./confirm-deferral.mjs";
 import { isSpellItem } from "../wild/surge-flow.mjs";
 import { resolveSpellCrit, spellCritButton } from "../wild/spell-crit.mjs";
@@ -28,11 +29,8 @@ const BUTTON_TYPE = "resolve-crit";
 
 /* Every attack on this use that threatened a critical.
  *
- * The natural 1 exclusion is load-bearing, not defensive. `hasCritConfirm` is the right signal for
- * a threat, but the fumble path *fabricates* it: forceFumbleConfirmation() sets it on a natural 1
- * so the forced confirmation roll renders on the card. Without this filter a fumble reads as a
- * threat and offers a critical resolution. It is also simply true — a natural 1 is an automatic
- * miss and can never threaten — so the two paths stay mutually exclusive by definition. */
+ * The natural 1 exclusion is load-bearing: `hasCritConfirm` is the signal for a threat, but a
+ * natural 1 has it too, so that its confirmation shows on the card (confirm-deferral.mjs). */
 function threats(actionUse) {
   // The INDEX is carried along, not just the attack: it is the key into the card's
   // `system.rolls.attacks`, which is where deferred critical damage has to be written back (§9).
@@ -51,14 +49,15 @@ async function attachCritButton(actionUse, message) {
 
   // The first threatening attack seeds the resolution; a full attack that threatens twice is a
   // GM call about which one to resolve, and re-running the button covers the second.
-  const [{ atk: first, index }] = found;
+  const [{ index }] = found;
 
-  const targets = actionUse.shared?.targets ?? [];
+  const targets = [...(actionUse.shared?.targets ?? [])];
 
   // A spell's crit is a wild surge rather than a critical effect (WILD-SURGE.md §4); same button
   // type, so the immunity marking and §7.8's offer and withdraw treat it like any other.
   const item = actionUse.shared?.item ?? actionUse.item;
-  const look = isSpellItem(item, actionUse.shared?.action ?? actionUse.action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
+  const action = actionUse.shared?.action ?? actionUse.action;
+  const look = isSpellItem(item, action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
 
   await addButtons(message, [{
     type: BUTTON_TYPE,
@@ -66,7 +65,7 @@ async function attachCritButton(actionUse, message) {
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,
-      critMult: first.chatAttack?.rollData?.critMult ?? actionUse.shared?.action?.data?.ability?.critMult ?? 2,
+      critMult: critMultOf(message, index, action),
       attackIndex: index,
       indices: found.map((f) => f.index), // §7.8: withdraw takes attacks off one at a time
       threatCount: found.length,
@@ -155,7 +154,7 @@ async function openWeaponResolution({ descriptor, message, actor, item, action, 
       item,
       action,
       attackerActor: actor,
-      critMult: descriptor.data?.critMult ?? message?.system?.config?.critMult ?? 2,
+      critMult: descriptor.data?.critMult ?? critMultOf(message, descriptor.data?.attackIndex ?? 0, action),
       damageType: damageTypeOf(action),
     },
   });
@@ -174,12 +173,10 @@ async function openWeaponResolution({ descriptor, message, actor, item, action, 
  * fire, and slashing is what the blow does to a body; the GM can change it at the Location stage
  * when the fire is the point.
  *
- * Reads `part.types` — a Set of PF1 registry ids since v11. The deprecated `part.type.values`
- * accessor still works but logs a compatibility warning on every attack, and the ids it returns
- * are the same ones, so there is nothing to gain by going through it.
+ * `part.types` is a Set of PF1 registry ids.
  */
 function damageTypeOf(action) {
-  for (const part of action?.data?.damage?.parts ?? []) {
+  for (const part of action?.damage?.parts ?? []) {
     for (const type of part?.types ?? []) {
       if (DAMAGE_TYPES.includes(type)) return type;
     }
@@ -190,7 +187,7 @@ function damageTypeOf(action) {
 export function registerCritTrigger() {
   registerButtonType(BUTTON_TYPE, resolveCrit, { decorate: decorateCritButton });
 
-  onAttackCard(async (actionUse, message) => {
+  onUseFinished(`${MODULE_ID}.crit`, async (actionUse, message) => {
     try {
       await attachCritButton(actionUse, message);
     } catch (err) {
@@ -203,5 +200,5 @@ export function registerCritTrigger() {
     } catch (err) {
       console.error(`${MODULE_ID} | offering the lethal draw failed:`, err);
     }
-  });
+  }, { per: "attack" });
 }

@@ -8,7 +8,7 @@
 
 import { MODULE_ID } from "../const.mjs";
 import { gmRequest } from "../integrations/socket.mjs";
-import { suppressionEnabled } from "../integrations/pf1-pipeline.mjs";
+import { suppressionEnabled, FUMBLE_CONFIRM, CRIT_INPUTS, CRIT_INPUTS_FLAG } from "../integrations/pf1-pipeline.mjs";
 import { animateRolls, EXPLOSION_CAP } from "./explosion.mjs";
 import { offerAttackButton } from "./attack-offer.mjs";
 import { confirmAnchor, matchLittleHelper } from "../chat/inline-roll.mjs";
@@ -17,7 +17,7 @@ const SETTING = "deferCritConfirm";
 const FLAG = "confirmations";
 const EXPLOSION_FLAG = "explosions";
 const EXPLOSION_ROLLS_FLAG = "explosionRolls";
-const DSN_TARGET = "pf1.actionUse.ActionUse.prototype.handleDiceSoNice";
+const DSN_TARGET = "pf1.components.ActionUse.prototype.handleDiceSoNice";
 
 /** Set on a ChatAttack whose confirmation was taken back: `{ formula, critRange, fumble }`. */
 const PENDING = Symbol(`${MODULE_ID}.pendingConfirm`);
@@ -56,9 +56,16 @@ export const isDeferred = (chatAttack) => !!chatAttack?.[PENDING];
 
 // --- action time ------------------------------------------------------------
 
-/* Runs on pf1PreActionUse after the fumble flow has forced its confirmation, and after every
- * addAttack wrapper (ckl-roll-bonuses' Snake Sidewind swaps the confirmation there), so the
- * formula kept is the one that would have been shown. */
+/* A natural 1's confirmation becomes a normal one for the card only now, after PF1's critical damage
+ * and "on a critical hit" notes, which it must not bring. */
+function showFumbleConfirmations(actionUse) {
+  for (const chatAttack of actionUse?.shared?.chatAttacks ?? []) {
+    if (chatAttack[FUMBLE_CONFIRM] && chatAttack.critConfirm) chatAttack.hasCritConfirm = true;
+  }
+}
+
+/* Runs on pf1.action.prepared, after every addAttack wrapper (ckl-roll-bonuses' Snake Sidewind
+ * swaps the confirmation there), so the formula kept is the one that would have been shown. */
 function deferConfirmations(actionUse) {
   for (const chatAttack of actionUse?.shared?.chatAttacks ?? []) {
     if (chatAttack[PENDING]) continue;
@@ -90,22 +97,26 @@ async function withoutPendingDice(wrapped, ...args) {
 /* Indexed by position in `shared.chatAttacks`, which is the order PF1 writes
  * `system.rolls.attacks` in. Folded flags: see setChatFlag in astora-mod/scripts/chat-data.mjs. */
 function recordOnCard(actionUse) {
-  const chatData = actionUse?.shared?.chatData;
-  if (!chatData) return;
+  const messageData = actionUse?.shared?.messageData;
+  if (!messageData) return;
 
-  const records = {};
+  const confirmations = {};
+  const critInputs = {};
   for (const [index, chatAttack] of (actionUse.shared.chatAttacks ?? []).entries()) {
-    if (chatAttack[PENDING]) records[index] = { ...chatAttack[PENDING] };
+    if (chatAttack[PENDING]) confirmations[index] = { ...chatAttack[PENDING] };
+    if (chatAttack[CRIT_INPUTS]) critInputs[index] = chatAttack[CRIT_INPUTS];
   }
-  if (!Object.keys(records).length) return;
+  const flags = { [FLAG]: confirmations, [CRIT_INPUTS_FLAG]: critInputs };
+  const written = Object.entries(flags).filter(([, value]) => Object.keys(value).length);
+  if (!written.length) return;
 
-  for (const key of Object.keys(chatData)) {
+  for (const key of Object.keys(messageData)) {
     if (!key.startsWith("flags.")) continue;
-    const dotted = chatData[key];
-    delete chatData[key];
-    foundry.utils.setProperty(chatData, key, dotted);
+    const dotted = messageData[key];
+    delete messageData[key];
+    foundry.utils.setProperty(messageData, key, dotted);
   }
-  foundry.utils.setProperty(chatData, `flags.${MODULE_ID}.${FLAG}`, records);
+  for (const [key, value] of written) foundry.utils.setProperty(messageData, `flags.${MODULE_ID}.${key}`, value);
 }
 
 // --- the card ---------------------------------------------------------------
@@ -152,7 +163,7 @@ function decorateConfirmations(message, root) {
   const records = getRecords(message);
   if (!records) return;
 
-  const label = game.i18n.localize("PF1.CriticalConfirmation");
+  const label = _loc("PF1.Critical.Confirm");
 
   for (const [index, record] of Object.entries(records)) {
     if (!record) continue;
@@ -201,85 +212,61 @@ function decorateConfirmations(message, root) {
 
 // --- the click --------------------------------------------------------------
 
-/** PF1's skip-dialog setting, inverted by Shift. */
-function skipDialog(event) {
-  const skip = game.settings.get("pf1", "skipActionDialogs") === true;
-  return event?.shiftKey ? !skip : skip;
+/** The part of a kept formula after its d20. Needs the roll data: without it "@" values become 0. */
+function tailOf(formula, rollData) {
+  const { RollPF } = pf1.dice;
+  return RollPF.getFormula(RollPF.parse(formula, rollData).slice(1));
 }
-
-const isStandardD20 = (term) =>
-  term instanceof foundry.dice.terms.Die && term.number === 1 && term.faces === 20 && !term.modifiers?.length;
 
 /**
- * A confirmation from the kept formula, carrying earlier settings so a prompt opens prefilled
- * (§9.2, "Explosions").
- * @param {object} settings  `{ d20, bonus, staticRoll }` from {@link settingsOf}
+ * A confirmation from the kept formula.
+ * @param {object} settings
+ * @param {string|number|null} settings.d20  the d20's replacement: a number is a fixed result
+ * @param {string} settings.bonus
  */
-function buildRoll(record, rollData, { d20 = null, bonus = "", staticRoll = null } = {}) {
-  const D20 = pf1.dice.D20RollPF;
-  const roll = new D20(record.formula, rollData, {
+function buildRoll(record, rollData, { d20 = null, bonus = "" } = {}) {
+  const { D20RollPF } = pf1.dice;
+  const fixed = Number.isNumeric(d20) ? Number(d20) : null;
+  const head = d20 && fixed === null ? d20 : D20RollPF.STANDARD_ROLL;
+  const formula = [head, tailOf(record.formula, rollData), bonus ? `+ ${bonus}` : ""].filter(Boolean).join(" ");
+  return new D20RollPF(formula, rollData, {
     critical: record.critRange,
-    flavor: game.i18n.localize("PF1.CriticalConfirmation"),
-    bonus,
-    staticRoll,
+    flavor: _loc("PF1.Critical.Confirm"),
+    ...(fixed === null ? {} : { staticRoll: fixed }),
   });
-  if (d20) {
-    const dice = D20.parse(d20, rollData);
-    if (dice[0] instanceof foundry.dice.terms.Die) {
-      roll.terms = [...dice, ...roll.terms.slice(1)];
-      roll._formula = D20.getFormula(roll.terms);
-    }
-  }
-  return roll;
 }
 
-/** What the next prompt should default to. Read before the bonus is folded into the terms. */
-function settingsOf(roll) {
-  const head = roll.d20;
-  return {
-    bonus: roll.options.bonus || "",
-    staticRoll: Number.isFinite(roll.options.staticRoll) ? roll.options.staticRoll : null,
-    d20: head && !isStandardD20(head) ? head.formula : null,
-  };
-}
-
-/* Only the Normal button: Take 10 / Take 20 are not allowed on an attack roll. The roll mode select
- * is dropped because the result lands on the attack card and takes that card's visibility. */
-async function prompt(roll, message, record, title) {
+/* Only one button: Take 10 / Take 20 are not allowed on an attack roll. The message mode select is
+ * dropped because the result lands on the attack card and takes that card's visibility. */
+async function askSettings({ d20, bonus }, message, title) {
   const speaker = message.speaker;
   const alias = speaker?.alias ?? cardActor(message)?.name;
 
-  // A prefilled d20 override the user clears falls back to the kept formula's own die.
-  const head = new pf1.dice.D20RollPF(record.formula, roll.data).terms[0];
-
-  const result = await roll.promptDialog({
+  const result = await pf1.dice.dialog.prompt({
     title: alias ? `${alias}: ${title}` : title,
     speaker,
+    bonus,
+    rollTermFormula: d20,
+    noDC: true,
+    onRender: (app) => app.element.querySelector('[name="messageMode"]')?.closest(".form-group")?.remove(),
     dialogOptions: {
       buttons: [{
         action: "normal",
         default: true,
         icon: "fa-solid fa-dice-d20",
-        label: game.i18n.localize("PF1.Roll"),
-        callback: (_event, _button, dialog) => {
-          roll.terms = [head, ...roll.terms.slice(1)];
-          return roll._onDialogSubmit(dialog, null);
-        },
+        label: _loc("PF1.Roll.Label"),
+        callback: (_event, button) => new foundry.applications.ux.FormDataExtended(button.form).object,
       }],
-      render: (_event, dialog) => {
-        dialog.element?.querySelector('[name="rollMode"]')?.closest(".form-group")?.remove();
-      },
     },
   });
-  if (result === null || result === undefined) return null;
-  delete roll.options.rollMode;
-  return roll;
+  if (!result) return null;
+  return { d20: String(result.d20 ?? "").trim() || null, bonus: String(result.bonus ?? "").trim() };
 }
 
 /**
  * Fired before each roll the card's button makes (the confirmation and each explosion), with
- * `(actor, options, context)`. A listener may set `options.dice` to replace the d20, the way PF1's
- * `pf1PreActorRoll*` hooks take `options.dice`; astora-mod's Lucky / Unlucky does. A die set here
+ * `(actor, options, context)`. A listener may set `options.dice` to replace the d20, as in PF1's
+ * own roll hooks; astora-mod's Lucky / Unlucky does. A die set here
  * is spent on that one roll and does not prefill the next explosion.
  * `context`: `{ message, index, explosion, fumble }`, `explosion` 0 for the confirmation itself.
  */
@@ -295,24 +282,21 @@ async function rollOnce(message, record, rollData, { settings, skip, title, visi
   const carried = settings.d20 ?? null;
   const options = { dice: carried };
   Hooks.callAll(PRE_ROLL_HOOK, actor, options, context);
-  const hookDice = options.dice && options.dice !== carried ? options.dice : null;
 
-  let roll = buildRoll(record, rollData, { ...settings, d20: options.dice });
+  let used = { d20: options.dice || null, bonus: settings.bonus ?? "" };
   if (!skip) {
-    roll = await prompt(roll, message, record, title);
-    if (!roll) return null;
+    used = await askSettings(used, message, title);
+    if (!used) return null;
   }
 
-  const next = settingsOf(roll);
-  if (hookDice && next.d20 === hookDice) next.d20 = carried;
-  if (next.bonus) {
-    roll.addBonus(next.bonus);
-    delete roll.options.bonus;
-  }
+  const roll = buildRoll(record, rollData, used);
   await roll.evaluate();
   await animateRolls([roll], visibility);
   Hooks.callAll(ROLL_HOOK, actor, roll, context);
-  return { roll, settings: next };
+
+  // A die from the hook is spent on this one roll.
+  const hookDice = options.dice && options.dice !== carried ? String(options.dice) : null;
+  return { roll, settings: { ...used, d20: hookDice && String(used.d20) === hookDice ? carried : used.d20 } };
 }
 
 /**
@@ -336,9 +320,9 @@ export async function rollConfirmation(message, index, { event = null, skipDialo
   try {
     const actor = cardActor(message);
     const rollData = actor?.getRollData?.() ?? {};
-    const flavor = game.i18n.localize("PF1.CriticalConfirmation");
+    const flavor = _loc("PF1.Critical.Confirm");
     const visibility = { whisper: message.whisper?.length ? message.whisper : null, blind: message.blind };
-    const opts = { skip: skip ?? skipDialog(event), visibility, actor };
+    const opts = { skip: skip ?? pf1.utils.internal.getSkipDialog("skipActionDialogs", event?.shiftKey === true), visibility, actor };
     const context = (explosion) => ({ message, index, explosion, fumble: !!record.fumble });
 
     const first = await rollOnce(message, record, rollData, {
@@ -433,8 +417,8 @@ export async function deferConfirmation(message, index, { formula, critRange, fu
       rolled: false,
       reroll: true,
     },
-    [`flags.${MODULE_ID}.${EXPLOSION_FLAG}.-=${index}`]: null,
-    [`flags.${MODULE_ID}.${EXPLOSION_ROLLS_FLAG}.-=${index}`]: null,
+    [`flags.${MODULE_ID}.${EXPLOSION_FLAG}.${index}`]: _del,
+    [`flags.${MODULE_ID}.${EXPLOSION_ROLLS_FLAG}.${index}`]: _del,
   }));
   return true;
 }
@@ -448,33 +432,31 @@ export function dropPendingConfirmation(message, index, { fumble } = {}) {
   const record = getRecords(message)?.[index];
   if (!record || (record.rolled && !record.reroll)) return;
   if (fumble !== undefined && !!record.fumble !== fumble) return;
-  const updates = { [`flags.${MODULE_ID}.${FLAG}.-=${index}`]: null };
+  const updates = { [`flags.${MODULE_ID}.${FLAG}.${index}`]: _del };
   if (record.rolled) {
-    updates[`flags.${MODULE_ID}.${EXPLOSION_FLAG}.-=${index}`] = null;
-    updates[`flags.${MODULE_ID}.${EXPLOSION_ROLLS_FLAG}.-=${index}`] = null;
+    updates[`flags.${MODULE_ID}.${EXPLOSION_FLAG}.${index}`] = _del;
+    updates[`flags.${MODULE_ID}.${EXPLOSION_ROLLS_FLAG}.${index}`] = _del;
   }
   return enqueue(message, () => write(message, updates));
 }
 
 // --- registration -----------------------------------------------------------
 
-/* Must be called after registerFumbleFlow: both listen on pf1PreActionUse, and the forced fumble
- * confirmation has to exist before it can be deferred. */
 export function registerConfirmDeferral() {
-  Hooks.on("pf1PreActionUse", (actionUse) => {
-    if (!deferralEnabled()) return;
+  Hooks.on("pf1.action.prepared", (actionUse) => {
     try {
-      deferConfirmations(actionUse);
+      showFumbleConfirmations(actionUse);
+      if (deferralEnabled()) deferConfirmations(actionUse);
     } catch (err) {
       console.error(`${MODULE_ID} | deferring the confirmation failed:`, err);
     }
   });
 
-  Hooks.on("pf1PreDisplayActionUse", (actionUse) => {
+  Hooks.on("pf1.action.message.configure", (actionUse) => {
     try {
       recordOnCard(actionUse);
     } catch (err) {
-      console.error(`${MODULE_ID} | recording the deferred confirmation failed:`, err);
+      console.error(`${MODULE_ID} | recording the deferred rolls failed:`, err);
     }
   });
 
@@ -485,9 +467,7 @@ export function registerConfirmDeferral() {
   }
 
   // Unconditional: cards posted while the setting was on keep their buttons after it goes off.
-  Hooks.on("renderChatMessageHTML", (message, html) => {
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     try {
       decorateConfirmations(message, root);
     } catch (err) {

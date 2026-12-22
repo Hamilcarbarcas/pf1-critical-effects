@@ -1,13 +1,13 @@
 /**
  * pf1-critical-effects – On Use: what a buff's action does once it has been used (DESIGN.md §8.3).
  *
- * Buffs only. Config is per action, stored on the parent item keyed by action id (PF1 actions
- * carry no flags): `flags.pf1-critical-effects.onUse.<actionId>`.
+ * Buffs only. Config is per action, stored on the parent item keyed by action id:
+ * `flags.pf1-critical-effects.onUse.<actionId>`.
  *
  *   { effect: "healCheck" }
  *   { effect: "save", save: "fort", dc: "10", onSuccess: "", onFailure: "replace",
  *     replaceWith: { uuid, name } }
- *   { effect: "check", skill: "hea", dc: "20", onSuccess: "end", onFailure: "" }
+ *   { effect: "check", skill: "heal", dc: "20", onSuccess: "end", onFailure: "" }
  *
  * `healCheck` is dedicated healing's treatment check and nothing else. `check` is a plain skill
  * check, posted as a roll request so anyone at the table can make it (a healer, usually) and aid
@@ -26,6 +26,7 @@ import { MODULE_ID } from "../const.mjs";
 import { requestHealCheck } from "./dedicated-healing.mjs";
 import { gmRequest } from "./socket.mjs";
 import { saveTagRollOptions } from "../common/sheet/save-against.mjs";
+import { onUseFinished } from "../common/action/use-finished.mjs";
 
 export const FLAG_KEY = "onUse";
 
@@ -35,7 +36,7 @@ const DEFAULTS = Object.freeze({
   effect: "",
   save: "fort",
   saveTags: [], // Save Against ids, via Roll Requests' save provider
-  skill: "hea",
+  skill: "heal",
   dc: "",
   onSuccess: "",
   onFailure: "",
@@ -62,8 +63,14 @@ export function getConfig(item, actionId) {
 export async function setConfig(item, actionId, patch) {
   const path = `flags.${MODULE_ID}.${FLAG_KEY}`;
   const next = { ...getConfig(item, actionId), ...patch };
-  if (!next.effect) return item.update({ [`${path}.-=${actionId}`]: null });
+  if (!next.effect) return item.update({ [`${path}.${actionId}`]: _del });
   return item.update({ [`${path}.${actionId}`]: next });
+}
+
+/** A skill's name by its full id ("knowledge.arcana"), from the world's skill compendiums. */
+export function skillLabel(id) {
+  const skill = pf1.utils.packs.skills?.[id];
+  return (skill?.grouping ? skill.fullName : skill?.label) ?? id;
 }
 
 /** Stamped DC from astora-mod's buff delivery, when there is one. */
@@ -128,12 +135,11 @@ async function runSave(actor, item, cfg) {
   }
 
   // Unowned actors are GM auto-rolls: no dialog.
-  const message = await actor.rollSavingThrow(cfg.save, {
+  const { roll } = (await actor.system.rollSave(cfg.save, {
     dc,
     skipDialog: !actor.hasPlayerOwner,
     ...saveTagRollOptions(cfg.save, cfg.saveTags),
-  });
-  const roll = message?.rolls?.[0];
+  })) ?? {};
   if (!roll) return;
 
   const passed = roll.isSuccess ?? roll.total >= dc;
@@ -149,7 +155,7 @@ async function applyOutcome(actor, item, cfg, passed, endedBy) {
 /**
  * A skill check, as a roll request: no actor is named, so whoever is treating the buff's bearer
  * rolls it, and aid is offered. createRequest is GM-gated, so a player routes it through the
- * module's GM socket, the same way dedicated healing's treatment check does.
+ * module's GM query, the same way dedicated healing's treatment check does.
  */
 async function runCheck(actor, item, cfg) {
   const dc = await resolveDC(item, cfg.dc);
@@ -157,8 +163,8 @@ async function runCheck(actor, item, cfg) {
     ui.notifications.warn(`${item.name}: no check DC set or stamped on this buff – no check rolled.`);
     return;
   }
-  const skill = cfg.skill || "hea";
-  const label = pf1.config.skills?.[skill] ?? skill;
+  const skill = cfg.skill || "heal";
+  const label = skillLabel(skill);
   const request = {
     type: "skill",
     key: skill,
@@ -178,7 +184,7 @@ async function runCheck(actor, item, cfg) {
   await applyOutcome(actor, item, cfg, !!result.passed, { effect: "check", skill, passed: !!result.passed });
 }
 
-async function onPostActionUse(actionUse) {
+async function onUse(actionUse) {
   const item = actionUse?.item;
   const actor = actionUse?.actor ?? item?.actor;
   const actionId = actionUse?.action?.id;
@@ -192,19 +198,15 @@ async function onPostActionUse(actionUse) {
 
 /** Drop entries for actions removed from the item. */
 function onPreUpdateItem(item, changed) {
-  const actions = changed.system?.actions;
-  if (!Array.isArray(actions)) return;
   const stored = item.flags?.[MODULE_ID]?.[FLAG_KEY];
   if (!stored) return;
-  const live = new Set(actions.map((a) => a._id));
-  for (const id of Object.keys(stored)) {
-    if (!live.has(id)) foundry.utils.setProperty(changed, `flags.${MODULE_ID}.${FLAG_KEY}.-=${id}`, null);
+  for (const [id, value] of Object.entries(changed.system?.actions ?? {})) {
+    if (!(value instanceof foundry.data.operators.ForcedDeletion) || !(id in stored)) continue;
+    foundry.utils.setProperty(changed, `flags.${MODULE_ID}.${FLAG_KEY}.${id}`, _del);
   }
 }
 
 export function registerOnUse() {
-  Hooks.on("pf1PostActionUse", (actionUse) => {
-    onPostActionUse(actionUse).catch((err) => console.error(`${MODULE_ID} | on-use failed`, err));
-  });
+  onUseFinished(`${MODULE_ID}.on-use`, onUse);
   Hooks.on("preUpdateItem", onPreUpdateItem);
 }

@@ -12,7 +12,7 @@
 
 import { MODULE_ID } from "./const.mjs";
 import * as catalog from "./catalog/catalog.mjs";
-import { registerSocket, gmRequest } from "./integrations/socket.mjs";
+import { registerGmQuery, gmRequest } from "./integrations/socket.mjs";
 import { registerCardButtons, addButtons, removeButton, registerButtonType } from "./chat/card-buttons.mjs";
 import { registerCardMutation } from "./chat/card-mutate.mjs";
 import {
@@ -66,8 +66,13 @@ import { registerWildMagic, registerWildMagicBehavior, wildMagicApi } from "./wi
 import { registerWildMagicSection } from "./apps/wild-magic-section.mjs";
 import { registerSurgeOffer } from "./wild/surge-offer.mjs";
 import { registerSurgeTriggers } from "./wild/surge-triggers.mjs";
+import { migrate, migrateWorldOnce, registerMigrationSetting } from "./migrate.mjs";
+import { keepIds } from "./common/migration/keep-ids.mjs";
 
 export { MODULE_ID };
+
+// Our On Use settings name actions by id: PF1 v12 must keep the ids when it converts v11 data.
+Hooks.once("init", keepIds);
 
 Hooks.once("init", () => {
   // Settings and the libWrapper registration must both exist before any action is used.
@@ -75,7 +80,9 @@ Hooks.once("init", () => {
   registerBuffLookupSetting();
   registerPipelineSettings();
   registerConfirmSettings();
+  registerMigrationSetting();
   registerPipeline();
+  registerGmQuery();
 
   // Hooks that must exist before any action is used. The catalog is not loaded yet — every
   // consumer below reaches it lazily, at click time.
@@ -89,7 +96,6 @@ Hooks.once("init", () => {
   registerWildMagic(); // draws the block its surge offer mounts in, so before the buttons too
   registerCardButtons();
   registerFumbleFlow();
-  // After the fumble flow: its forced confirmation must exist before it can be deferred (§9.2).
   registerConfirmDeferral();
   registerFumbleSpecials();
   registerLethal();
@@ -148,8 +154,6 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
-  registerSocket();
-
   // loadCatalogs reports its own structural problems; the counts it returns are for callers that
   // want them, not for a banner.
   await catalog.loadCatalogs();
@@ -257,9 +261,14 @@ Hooks.once("ready", async () => {
       recipientFor,
     },
 
-    // GM socket — generic primitives only (§0)
+    // GM requests: generic primitives only (§0)
     gmRequest,
+
+    // one-off update of data from the Foundry v13 version; the world runs it by itself, once
+    migrate,
   };
+
+  migrateWorldOnce().catch((err) => console.error(`${MODULE_ID} | updating stored skill ids failed:`, err));
 
   // No startup banner: a healthy load logs nothing. Real faults still surface — the catalog
   // reports structural problems from loadCatalogs(), and `game.criticalEffects.lint()` reports

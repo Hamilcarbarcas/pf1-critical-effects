@@ -269,8 +269,8 @@ export const PULL_DC = 10;
  * whispered like any other. Resolves to the total, or null if the roll dialog was dismissed.
  */
 export async function strengthCheck(actor) {
-  const result = await actor.rollAbilityTest("str");
-  const total = result?.rolls?.[0]?.total ?? result?.total;
+  const result = await actor.system.rollAbility("str");
+  const total = result?.roll?.total;
   return Number.isFinite(total) ? total : null;
 }
 
@@ -295,7 +295,7 @@ export async function letGo(lodged) {
   const weapon = stash.weaponId ? lodged.actor?.items?.get(stash.weaponId) : null;
   if (weapon?.system?.equipped) await writeDoc(weapon, { "system.equipped": false });
 
-  if (stuck) await writeDoc(stuck, { [`flags.${MODULE_ID}.${STUCK_FLAG}.-=lodgedUuid`]: null });
+  if (stuck) await writeDoc(stuck, { [`flags.${MODULE_ID}.${STUCK_FLAG}.lodgedUuid`]: _del });
   await clearBuff(lodged.uuid);
 
   ui.notifications.info(`${MODULE_ID}: ${lodged.actor?.name ?? "the wielder"} lets go — the weapon stays in.`);
@@ -375,7 +375,7 @@ export function registerWeaponStuck() {
     /* A Heal check takes it out cleanly. On Use's `end` outcome stamps what ended the buff, and
      * a passed Heal check is treatment, not a yank. */
     const endedBy = item.getFlag?.(MODULE_ID, "endedBy");
-    if (endedBy?.skill === "hea") {
+    if (endedBy?.skill === "heal") {
       await postCleanRemoval(item.actor, item.name);
       return;
     }
@@ -386,7 +386,7 @@ export function registerWeaponStuck() {
     await postRemovalDamage(item.actor, parts, item.name);
   });
 
-  Hooks.on("pf1CreateActionUse", onCreateActionUse);
+  Hooks.on("pf1.action.init", onInitAction);
   Hooks.on("pf1PreAttackDialog", onPreAttackDialog);
 }
 
@@ -396,7 +396,7 @@ export function registerWeaponStuck() {
  * itself: an item's scripts fire for that item's own uses, and these are about the wielder's
  * *maneuver* items. */
 
-/** Maneuvers the wielder may use the embedded weapon as a lever for. combat-maneuvers ids. */
+/** Maneuvers the wielder may use the embedded weapon as a lever for, by PF1's ids. */
 const LEVER_MANEUVERS = new Set(["bullRush", "drag", "reposition"]);
 
 /** astora-mod opportunity's use option for a maneuver that does not provoke (`opportunity.exempt`). */
@@ -410,22 +410,19 @@ function lodgedOn(actor) {
     .map((item) => ({ item, stash: item.getFlag(MODULE_ID, STUCK_FLAG) ?? {} }));
 }
 
-const maneuverId = (item) =>
-  game.modules.get("pf1-combat-maneuvers")?.active ? (game.pf1CombatManeuvers?.getManeuverId?.(item) ?? null) : null;
-
 /**
  * Bull rush, drag or reposition against the creature the weapon is lodged in: advantage
  * (`2d20kh`, the same swap astora's Lucky makes), and no attack of opportunity.
  *
- * Set at pf1CreateActionUse, before the attack dialog, so the d20 field shows `2d20kh` and the
+ * Set at pf1.action.init, before the attack dialog, so the d20 field shows `2d20kh` and the
  * player can see where it came from and clear it. Every current target has to be the victim;
  * targets are read from the user's selection, which is where PF1 takes them from without a
  * template.
  */
-function onCreateActionUse(actionUse) {
+function onInitAction(actionUse) {
   try {
     const actor = actionUse?.actor ?? actionUse?.item?.actor;
-    const id = maneuverId(actionUse?.item);
+    const id = actionUse?.action?.isCombatManeuver ? actionUse.action.maneuverType : null;
     if (!id || !LEVER_MANEUVERS.has(id)) return;
 
     const victims = new Set(lodgedOn(actor).map(({ stash }) => stash.victimUuid).filter(Boolean));
@@ -435,9 +432,7 @@ function onCreateActionUse(actionUse) {
     if (!targets.length || !targets.every((t) => victims.has(t.actor?.uuid))) return;
 
     const shared = actionUse.shared;
-    if (!shared.rollData?.d20) shared.rollData.d20 = "2d20kh";
-    // In place: PF1 reads the same object later (alterRollData).
-    shared.useOptions ??= {};
+    shared.config.dice ||= "2d20kh";
     shared.useOptions[NO_PROVOKE] = true;
   } catch (err) {
     console.error(`${MODULE_ID} | lodged-weapon maneuver check failed:`, err);
@@ -525,7 +520,7 @@ async function postRemovalDamage(actor, parts, label) {
    * anchors and wait for someone to aim them. */
   if (actor?.isOwner) {
     try {
-      await pf1.documents.actor.ActorPF.applyDamage(total, {
+      await pf1.documents.ActorPF.applyDamage(total, {
         instances: damageInstances(flat),
         isCritical: false,
         critMult: 0,

@@ -68,7 +68,7 @@ export function isSpellItem(item, action = null) {
   const flags = item.flags?.[MAGIC_EQUIPMENT];
   if (flags?.staff === true) {
     if (!action) return true;
-    const mark = (action.flags ?? action.data?.flags)?.[MAGIC_EQUIPMENT]?.staff;
+    const mark = action.flags?.[MAGIC_EQUIPMENT]?.staff;
     return !!mark && typeof mark === "object";
   }
   return item.type === "consumable" && SPELL_CONSUMABLES.has(item.system?.subType);

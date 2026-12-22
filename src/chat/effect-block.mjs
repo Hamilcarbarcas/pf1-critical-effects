@@ -268,7 +268,7 @@ function applyAnchor(branch, ratio) {
   anchor.dataset.ceAction = "applyDamage";
   anchor.dataset.branch = branch;
   anchor.dataset.ratio = String(ratio);
-  anchor.dataset.tooltip = ratio === 1 ? "PF1.ApplyDamage" : "PF1.ApplyHalf";
+  anchor.dataset.tooltip = ratio === 1 ? "PF1.ApplyHealth.Damage" : "PF1.ApplyHealth.Half";
 
   anchor.append(el("i", "fa-solid fa-hammer"));
   anchor.append(ratio === 1 ? el("i", "absolute fa-solid fa-plus") : el("i", "absolute", "½"));
@@ -285,21 +285,16 @@ async function fillDamageTypes(wrapper) {
       const model = damageTypeModel(type);
       cache.set(
         type,
-        model ? await renderTemplate("systems/pf1/templates/internal/damage-type-visual.hbs", { damage: model }) : type
+        model ? await foundry.applications.handlebars.renderTemplate("systems/pf1/templates/internal/damage-type-visual.hbs", { damage: model }) : type
       );
     }
     cell.innerHTML = cache.get(type);
   }
 }
 
-/** v13 namespaced both of these; the bare globals are deprecation shims. */
-const renderTemplate = (...args) =>
-  (foundry.applications.handlebars?.renderTemplate ?? globalThis.renderTemplate)(...args);
-
 async function enrich(text) {
-  const editor = foundry.applications.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
   try {
-    return await editor.enrichHTML(text, { rollData: {} });
+    return await foundry.applications.ux.TextEditor.implementation.enrichHTML(text, { rollData: {} });
   } catch (err) {
     console.error(`${MODULE_ID} | could not enrich a buff description:`, err);
     return foundry.utils.escapeHTML(text);

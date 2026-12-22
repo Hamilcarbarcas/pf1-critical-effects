@@ -15,6 +15,7 @@ import { describeConditions } from "../resolve/conditions.mjs";
 import { renderExecution } from "./effect-block.mjs";
 import { bindDamageAnchors } from "../flow/effect-apply.mjs";
 import { confirmAnchor, matchLittleHelper } from "./inline-roll.mjs";
+import { cardRoot } from "./card-root.mjs";
 
 const RESULT_FLAG = "fumbleResult";
 
@@ -29,19 +30,16 @@ export const FUMBLE_RESULT_CLASS = "ce-fumble-result";
  * Record a fumble result on the attack card.
  *
  * A luck reroll writes over an existing result, and Foundry merges an object into the one already
- * stored — so a key the new result lacks would survive from the old one. The old record is removed
- * first, so the card holds exactly the new result.
+ * stored, so a key the new result lacks would survive from the old one. The write replaces instead.
  *
  * @param {ChatMessage} message
  * @param {object} result  { tableKey, total, rerolledFrom, entryId, name, text, note, conditions,
  *                           execution, context }
  */
 export async function setFumbleResult(message, result) {
-  const key = `flags.${MODULE_ID}.${RESULT_FLAG}`;
-  const write = (updates) =>
-    game.user.isGM ? message.update(updates) : gmRequest("updateDocument", { uuid: message.uuid, updates });
-  if (getFumbleResult(message)) await write({ [`flags.${MODULE_ID}.-=${RESULT_FLAG}`]: null });
-  await write({ [key]: result });
+  const updates = { [`flags.${MODULE_ID}.${RESULT_FLAG}`]: _replace(result) };
+  if (game.user.isGM) await message.update(updates);
+  else await gmRequest("updateDocument", { uuid: message.uuid, updates });
 }
 
 export const getFumbleResult = (message) => message.getFlag(MODULE_ID, RESULT_FLAG) ?? null;
@@ -69,8 +67,7 @@ export async function createFumbleResultCard({ fumblerName = null, speaker = nul
       <header class="ce-fumble-card-header">
         <span class="ce-fumble-card-parties">${who}</span>
       </header>
-    </div>
-    <div class="card-buttons"></div>`;
+    </div>`;
 
   return ChatMessage.create({ content, ...(speaker ? { speaker } : {}) });
 }
@@ -141,8 +138,7 @@ export async function createCritResultCard({
         <span class="ce-crit-card-parties">${parties}</span>
         ${power ? `<span class="ce-crit-card-power">${power}</span>` : ""}
       </header>
-    </div>
-    <div class="card-buttons"></div>`;
+    </div>`;
 
   return ChatMessage.create({ content, ...(speaker ? { speaker } : {}) });
 }
@@ -214,8 +210,7 @@ function appendProse(block, text) {
   prose.className = "ce-effect-text";
   block.append(prose);
 
-  const editor = foundry.applications.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
-  Promise.resolve(editor.enrichHTML(text, { rollData: {} }))
+  foundry.applications.ux.TextEditor.implementation.enrichHTML(text, { rollData: {} })
     .then((html) => { prose.innerHTML = html; })
     .catch((err) => {
       console.error(`${MODULE_ID} | could not enrich effect prose:`, err);
@@ -297,7 +292,7 @@ function decorateCriticalColumn(message, root) {
 
     // The label PF1 would have written, taken from PF1's own string rather than a copy of it.
     // Only when it isn't already there — an unsuppressed card renders its own flavor.
-    const label = game.i18n.localize("PF1.DamageCritical");
+    const label = _loc("PF1.Damage.Critical");
     if (!cell.textContent.includes(label)) cell.prepend(document.createTextNode(`${label} `));
 
     // Revive the apply buttons. Full and half are the only two PF1 offers, and `half` is a plain
@@ -313,7 +308,7 @@ function decorateCriticalColumn(message, root) {
  *
  * The column total is not the whole picture: under it PF1 lists one row per damage part, with the
  * roll and its damage type, for the normal side and the critical side together. Suppression takes
- * the critical half of that away — `finalize()` (chat-attack.mjs ~340) pairs `damageRows[a].crit`
+ * the critical half of that away – `finalize()` (chat-attack.mjs) pairs `damageRows[a].crit`
  * with `critDamage.rolls[a]`, and there are none — so every row renders `<td></td><td></td>` on
  * the critical side. Those empty cells are what this fills.
  *
@@ -323,7 +318,7 @@ function decorateCriticalColumn(message, root) {
  *              NOT group by critical pass, so a ×3 weapon with two damage parts fills rows 0-3
  *              from one flat list.
  *   overflow   The critical pass rolls `critMult - 1` times AND adds the action's `critParts`
- *              (action.mjs ~1669), so it can produce more rolls than there are normal rows. PF1
+ *              (Action#rollDamage), so it can produce more rolls than there are normal rows. PF1
  *              handles that by sizing the row list to the longer of the two; with the crit side
  *              deferred, the card was built to the shorter one, so the extra rows are appended
  *              here with an empty normal side — the same shape PF1 would have rendered.
@@ -442,7 +437,7 @@ async function fillCritCells(row, roll) {
   rollCell.className = criticalTwin(normal[0]);
   rollCell.replaceChildren(anchor);
 
-  const typeHTML = await renderTemplate("systems/pf1/templates/internal/damage-type-visual.hbs", {
+  const typeHTML = await foundry.applications.handlebars.renderTemplate("systems/pf1/templates/internal/damage-type-visual.hbs", {
     damage: roll.damageType,
   });
 
@@ -465,10 +460,6 @@ function criticalTwin(normalCell) {
   if (!classes.includes("normal")) return "roll damage critical";
   return classes.map((cls) => (cls === "normal" ? "critical" : cls)).join(" ");
 }
-
-/** v13 namespaced the helper; the bare global is a deprecation shim. */
-const renderTemplate = (...args) =>
-  (foundry.applications.handlebars?.renderTemplate ?? globalThis.renderTemplate)(...args);
 
 /* The explosion count, on the attack it belongs to.
  *
@@ -527,9 +518,7 @@ function decorateExplosions(message, root) {
 }
 
 export function registerCardMutation() {
-  Hooks.on("renderChatMessageHTML", (message, html) => {
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     try {
       decorateCriticalColumn(message, root);
     } catch (err) {
@@ -549,12 +538,10 @@ export function registerCardMutation() {
   });
 
   // The finished resolution, rendered from the flag so it reads the same for everyone.
-  Hooks.on("renderChatMessageHTML", (message, html) => {
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     const result = getCritResult(message);
     if (!result) return;
 
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
     if (root.querySelector(`.${CRIT_RESULT_CLASS}`)) {
       // Already drawn on this render pass. The anchors are rebuilt every time, so rebinding is
       // still required — `bindDamageAnchors` no-ops on ones it has already claimed.
@@ -616,16 +603,14 @@ export function registerCardMutation() {
      * returns (§7.6). Only the decoration inside is async. */
     renderExecution(block, result.execution, { scope: CRIT_RESULT_CLASS, message });
 
-    (root.querySelector(".chat-card") ?? root.querySelector(".message-content") ?? root).appendChild(block);
+    cardRoot(root).appendChild(block);
     bindDamageAnchors(root, message, (m) => getCritResult(m)?.execution);
   });
 
-  Hooks.on("renderChatMessageHTML", (message, html) => {
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     const result = getFumbleResult(message);
     if (!result) return;
 
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
     if (root.querySelector(`.${FUMBLE_RESULT_CLASS}`)) {
       bindDamageAnchors(root, message, (m) => getFumbleResult(m)?.execution);
       return;
@@ -668,8 +653,7 @@ export function registerCardMutation() {
 
     renderExecution(block, result.execution, { scope: FUMBLE_RESULT_CLASS, message });
 
-    const container = root.querySelector(".chat-card") ?? root.querySelector(".message-content") ?? root;
-    container.appendChild(block);
+    cardRoot(root).appendChild(block);
     bindDamageAnchors(root, message, (m) => getFumbleResult(m)?.execution);
   });
 }

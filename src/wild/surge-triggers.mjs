@@ -131,15 +131,12 @@ const isMagic = (item) => Number(item?.system?.cl) > 0 || !!item?.system?.aura?.
 
 /* On the updating client: was it still standing? The answer rides the update's options to the GM. */
 function preUpdateItem(item, changed, options) {
-  const next = foundry.utils.getProperty(changed, "system.hp.value");
-  if (next === undefined || !isMagic(item)) return;
+  if (!changed.system?.hp || !isMagic(item)) return;
   options.ceWasIntact = Number(item.system?.hp?.value) > 0;
 }
 
-async function onItemUpdate(item, changed, options) {
-  if (!options?.ceWasIntact) return;
-  const next = foundry.utils.getProperty(changed, "system.hp.value");
-  if (!(Number(next) <= 0)) return;
+async function onItemUpdate(item, options) {
+  if (!options?.ceWasIntact || !item.system.isDestroyed) return;
 
   const actor = item.actor;
   const token = actor?.getActiveTokens?.(false, true)?.[0]?.document ?? null;
@@ -166,7 +163,7 @@ export function registerSurgeTriggers() {
     if (!message) return;
     const { type, key } = payload.flags?.request ?? {};
     const run = (fn, what) => fn(message, payload).catch((err) => console.error(`${MODULE_ID} | ${what} failed:`, err));
-    if (type === "skill" && key === "umd") run(onUmd, "the UMD surge check");
+    if (type === "skill" && key === "useMagicDevice") run(onUmd, "the UMD surge check");
     else if (type === "spellcasting" && key === "concentration") run(onConcentration, "the concentration surge check");
     else if (type === "save" && key === "will" && message.getFlag(MODULE_ID, CONC_FLAG)) run(onWillSave, "the concentration Will save");
   });
@@ -174,8 +171,8 @@ export function registerSurgeTriggers() {
   registerButtonType(WILL_TYPE, postWillSave);
 
   Hooks.on("preUpdateItem", preUpdateItem);
-  Hooks.on("updateItem", (item, changed, options) => {
+  Hooks.on("updateItem", (item, _changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
-    onItemUpdate(item, changed, options).catch((err) => console.error(`${MODULE_ID} | the broken item surge failed:`, err));
+    onItemUpdate(item, options).catch((err) => console.error(`${MODULE_ID} | the broken item surge failed:`, err));
   });
 }

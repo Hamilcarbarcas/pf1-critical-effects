@@ -121,7 +121,7 @@ export async function offerApplyButtons(
       mount: mountFor(scope, key, branched),
       /* GM-only, and not by preference — creating an item or an active effect on an actor the
        * clicker does not own requires a GM, and the target of a critical usually is not theirs. The
-       * alternative would be proxying this over the module's socket, which §0 forbids: the socket
+       * alternative would be proxying this through the module's GM query, which §0 forbids: it
        * carries generic primitives only, never a handler for one feature. */
       gmOnly: true,
       data: {
@@ -328,7 +328,7 @@ async function pointRollBonusesTarget(buff, { buffTarget, fumblerTokenUuid, fumb
  * two reasons, and neither is preference:
  *
  *   - PF1's handler reads `attackIndex` off `button.closest("[data-index]")` and builds typed
- *     instances from `message.systemRolls.attacks[i]` (utils/chat.mjs ~434). On an attack card that
+ *     instances from `message.systemRolls.attacks[i]` (chat/chat-actions.mjs). On an attack card that
  *     would silently apply this damage with the *attack's* damage types and reduction; on a
  *     standalone result card there are no instances at all.
  *   - The anchors deliberately carry no `data-action`, so PF1's blanket `a[data-action]` binder
@@ -356,7 +356,7 @@ async function applyEffectDamage(event, message, getExecution) {
   if (!value) return;
 
   try {
-    await pf1.documents.actor.ActorPF.applyDamage(value, {
+    await pf1.documents.ActorPF.applyDamage(value, {
       event,
       element: anchor,
       message,

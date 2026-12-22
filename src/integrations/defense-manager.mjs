@@ -1,6 +1,6 @@
 /* pf1-defense-manager — critical immunity.
  *
- * DESIGN.md §10 recorded "designating a creature crit-immune" as deferred: PF1 v11 models critical
+ * DESIGN.md §10 recorded "designating a creature crit-immune" as deferred: PF1 models critical
  * immunity nowhere at all, and this module's own `flags.pf1-critical-effects.critImmunity` is a
  * *mitigation dial* — a number of effect-table rows a target shrugs off — not a designation. The
  * designation now lives in pf1-defense-manager, as a **Critical Immunity** entry in a source item's

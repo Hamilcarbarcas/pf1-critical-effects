@@ -108,11 +108,11 @@ export async function applyCondition(actor, condition, { timing } = {}) {
   if (timing === undefined) ({ timing } = await rollDuration(condition.duration));
 
   /* An AE update object, not a boolean: this is the whole of what native condition durations
-   * needed. `startTime` is set explicitly rather than left to Foundry because expireActiveEffects
-   * measures from it and reads an absent one as 0 — which would expire the condition on creation. */
+   * needed. Foundry sets the start on creation. PF1 expires the effect itself, at the moment
+   * `system.end` names, so there is no `duration.expiry`. */
   const aeData = timing
     ? {
-        duration: { seconds: timing.seconds, startTime: game.time.worldTime },
+        duration: { value: timing.seconds, units: "seconds" },
         ...(condition.duration?.end ? { system: { end: condition.duration.end } } : {}),
       }
     : true;
@@ -157,7 +157,7 @@ export async function applyCondition(actor, condition, { timing } = {}) {
         const marker = actor.effects.find((ae) => ae.statuses?.has(BLEED_CONDITION));
         if (marker) {
           try {
-            await marker.update(aeData);
+            await marker.update({ ...aeData, start: { time: game.time.worldTime } });
           } catch (err) {
             console.error(`${MODULE_ID} | could not time the bleed on ${actor.name}:`, err);
           }

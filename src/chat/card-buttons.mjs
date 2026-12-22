@@ -7,6 +7,7 @@
 
 import { MODULE_ID } from "../const.mjs";
 import { gmRequest } from "../integrations/socket.mjs";
+import { cardRoot } from "./card-root.mjs";
 
 const BUTTONS_FLAG = "cardButtons";
 const DEFAULT_ICON = "fa-solid fa-burst";
@@ -26,7 +27,7 @@ const DECORATORS = new Map();
 /* message id -> tail of that message's pending flag writes.
  *
  * Both addButtons and removeButton are read-modify-write on one array, and independent features
- * attach to the SAME card from the SAME hook: `pf1PostActionUse` invokes its callbacks
+ * attach to the SAME card from the SAME hook: `pf1.action.finished` invokes its callbacks
  * synchronously without awaiting them, so two features' getFlag reads both complete before either
  * setFlag lands and the later write silently discards the earlier button. Serialising per message
  * makes each mutation read what the previous one wrote. */
@@ -158,15 +159,22 @@ async function dispatch(descriptor, ctx) {
 export const BUTTON_USED_HOOK = "pf1CriticalEffects.cardButtonUsed";
 
 export function registerCardButtons() {
-  Hooks.on("renderChatMessageHTML", (message, html) => {
+  Hooks.on("renderChatMessageHTML", (message, root) => {
     const flag = message.getFlag(MODULE_ID, BUTTONS_FLAG);
     if (!Array.isArray(flag) || !flag.length) return;
 
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    if (!root) return;
-
-    // Ride along in the card's own button area when there is one.
-    const fallback = root.querySelector(".card-buttons") ?? root.querySelector(".chat-card") ?? root;
+    // A container of our own at the end of the card. PF1's `.card-buttons` is one per attack, and only
+    // there when the attack has a save or a template.
+    const footer = () => {
+      const card = cardRoot(root);
+      let box = card.querySelector(":scope > .ce-card-buttons");
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "ce-card-buttons";
+        card.append(box);
+      }
+      return box;
+    };
 
     for (const descriptor of flag) {
       if (!canSee(descriptor)) continue;
@@ -183,8 +191,9 @@ export function registerCardButtons() {
        * (critical-effects.mjs): the block that emits these mounts has to have drawn by the time we
        * look for them. A mount that still isn't there is skipped rather than falling back to the
        * footer — a button whose branch heading failed to render is a button nobody can read. */
-      let container = fallback;
-      if (descriptor.mount) {
+      let container;
+      if (!descriptor.mount) container = footer();
+      else {
         container = root.querySelector(descriptor.mount);
         if (!container) {
           console.error(`${MODULE_ID} | card-buttons: no "${descriptor.mount}" on ${message.id} to mount "${descriptor.label}" in`);
