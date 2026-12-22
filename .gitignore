@@ -10,6 +10,10 @@ HANDOFF*.md
 TODO*.md
 WILD-SURGE.md
 
+# Content worksheets and generated reports are kept locally; only the readme is published.
+content/*.md
+!content/README.md
+
 # The doc-edit log is kept locally, not published with the module.
 README-EDITS.md
 
