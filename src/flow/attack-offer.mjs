@@ -8,6 +8,7 @@
 
 import { updateButtons } from "../chat/card-buttons.mjs";
 import { inferAttackType } from "./fumble-flow.mjs";
+import { critMultOf } from "../integrations/pf1-pipeline.mjs";
 import { dropPendingConfirmation } from "./confirm-deferral.mjs";
 import { isSpellItem } from "../wild/surge-flow.mjs";
 import { spellCritButton } from "../wild/spell-crit.mjs";
@@ -35,7 +36,7 @@ function critDescriptor(message, attackIndex) {
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,
-      critMult: message?.system?.config?.critMult ?? action?.data?.ability?.critMult ?? 2,
+      critMult: critMultOf(message, attackIndex, action),
       attackIndex,
       indices: [attackIndex],
       threatCount: 1,

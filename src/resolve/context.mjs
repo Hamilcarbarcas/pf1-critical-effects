@@ -150,8 +150,7 @@ export function weaponClassFor(item, action, actor = null) {
   if (!item) return null;
 
   if (item.type === "attack" && item.system?.subType === "natural") {
-    const primary = item.system?.primaryAttack !== false;
-    if (!primary) return "naturalSecondary";
+    if (action?.naturalAttack?.primary === false) return "naturalSecondary";
 
     const others = (actor?.items ?? []).filter(
       (i) => i.id !== item.id && i.type === "attack" && i.system?.subType === "natural"

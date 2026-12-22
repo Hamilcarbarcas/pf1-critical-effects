@@ -8,7 +8,7 @@
 
 import { MODULE_ID } from "../const.mjs";
 import { gmRequest } from "../integrations/socket.mjs";
-import { suppressionEnabled } from "../integrations/pf1-pipeline.mjs";
+import { suppressionEnabled, CRIT_INPUTS, CRIT_INPUTS_FLAG } from "../integrations/pf1-pipeline.mjs";
 import { animateRolls, EXPLOSION_CAP } from "./explosion.mjs";
 import { offerAttackButton } from "./attack-offer.mjs";
 import { confirmAnchor, matchLittleHelper } from "../chat/inline-roll.mjs";
@@ -93,11 +93,15 @@ function recordOnCard(actionUse) {
   const chatData = actionUse?.shared?.chatData;
   if (!chatData) return;
 
-  const records = {};
+  const confirmations = {};
+  const critInputs = {};
   for (const [index, chatAttack] of (actionUse.shared.chatAttacks ?? []).entries()) {
-    if (chatAttack[PENDING]) records[index] = { ...chatAttack[PENDING] };
+    if (chatAttack[PENDING]) confirmations[index] = { ...chatAttack[PENDING] };
+    if (chatAttack[CRIT_INPUTS]) critInputs[index] = chatAttack[CRIT_INPUTS];
   }
-  if (!Object.keys(records).length) return;
+  const flags = { [FLAG]: confirmations, [CRIT_INPUTS_FLAG]: critInputs };
+  const written = Object.entries(flags).filter(([, value]) => Object.keys(value).length);
+  if (!written.length) return;
 
   for (const key of Object.keys(chatData)) {
     if (!key.startsWith("flags.")) continue;
@@ -105,7 +109,7 @@ function recordOnCard(actionUse) {
     delete chatData[key];
     foundry.utils.setProperty(chatData, key, dotted);
   }
-  foundry.utils.setProperty(chatData, `flags.${MODULE_ID}.${FLAG}`, records);
+  for (const [key, value] of written) foundry.utils.setProperty(chatData, `flags.${MODULE_ID}.${key}`, value);
 }
 
 // --- the card ---------------------------------------------------------------
@@ -474,7 +478,7 @@ export function registerConfirmDeferral() {
     try {
       recordOnCard(actionUse);
     } catch (err) {
-      console.error(`${MODULE_ID} | recording the deferred confirmation failed:`, err);
+      console.error(`${MODULE_ID} | recording the attack on its card failed:`, err);
     }
   });
 

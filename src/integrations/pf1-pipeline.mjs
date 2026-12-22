@@ -31,6 +31,12 @@
 
 import { MODULE_ID } from "../const.mjs";
 
+/** Set on a ChatAttack that rolls critical damage: what PF1 rolls it with. */
+export const CRIT_INPUTS = Symbol(`${MODULE_ID}.critInputs`);
+
+/** The card's copy of those inputs, by attack index. */
+export const CRIT_INPUTS_FLAG = "critInputs";
+
 const SETTING = "suppressCritDamage";
 const TARGET = "pf1.actionUse.ChatAttack.prototype.addDamage";
 const ATTACK_TARGET = "pf1.actionUse.ChatAttack.prototype.addAttack";
@@ -67,14 +73,62 @@ export function registerPipeline() {
     MODULE_ID,
     TARGET,
     function (wrapped, options = {}) {
-      // Only the critical pass is skipped. Base damage is untouched.
-      if (options?.critical === true && suppressionEnabled()) return;
-      return wrapped(options);
+      // Base damage is untouched.
+      if (options?.critical !== true) return wrapped(options);
+      this[CRIT_INPUTS] = critInputs(this, options);
+      if (!suppressionEnabled()) return wrapped(options);
     },
     "MIXED"
   );
 
   registerConfirmationOverride();
+}
+
+/* Read during the critical pass: `rollData` is shared by a full attack, and PF1 resets the
+ * multiplier for each attack in it. Size and caster level can come from conditional modifiers. */
+function critInputs({ rollData }, options) {
+  return {
+    critMult: rollData.critMult,
+    ablMult: rollData.ablMult,
+    cl: rollData.cl ?? null,
+    size: rollData.size ?? null,
+    itemSize: rollData.item?.size ?? null,
+    extraParts: [...(options.extraParts ?? [])],
+    conditionalParts: plainParts(options.conditionalParts),
+  };
+}
+
+/** The damage half of PF1's conditional parts, storable: `[formula, types, isExtra]` with the types
+ *  as an array, because a flag cannot hold a Set. */
+function plainParts(conditionalParts = {}) {
+  const plain = {};
+  for (const key of ["damage.normal", "damage.crit"]) {
+    const parts = conditionalParts[key];
+    // Dotted keys would be expanded into an object on update.
+    if (parts?.length) plain[key.slice("damage.".length)] = parts.map(([formula, types, isExtra]) => [formula, [...(types ?? [])], !!isExtra]);
+  }
+  return plain;
+}
+
+const damageParts = ({ normal, crit } = {}) => ({
+  ...(normal ? { "damage.normal": normal } : {}),
+  ...(crit ? { "damage.crit": crit } : {}),
+});
+
+/**
+ * The critical multiplier of one attack on a card: the one PF1 rolled it with, else the action's
+ * own. Not `system.config.critMult`, which holds the last attack's. At least 2: PF1 writes 1 for a
+ * broken weapon and rolls its critical as x2.
+ *
+ * @param {ChatMessage|null} message
+ * @param {number} index
+ * @param {ItemAction|null} action
+ * @returns {number}
+ */
+export function critMultOf(message, index, action) {
+  const kept = message?.getFlag(MODULE_ID, CRIT_INPUTS_FLAG)?.[index]?.critMult;
+  const own = action?.item?.isBroken ? 2 : action?.data?.ability?.critMult;
+  return Math.max(2, Number(kept ?? own) || 2);
 }
 
 /* --- the d20 override does not carry into a confirmation --------------------
@@ -123,6 +177,10 @@ function registerConfirmationOverride() {
  * API PF1 uses — so the dice land at the moment they are actually determined, which is better
  * theatre than the current behaviour anyway.
  *
+ * The inputs of PF1's skipped call are read off the card, so Power Attack, the dialog's damage bonus
+ * and ticked conditional modifiers count. A card without them (posted before they were kept, or a
+ * threat a reroll made) uses the action's own values.
+ *
  * The rolls are then written into `message.system.rolls.attacks[i].critDamage`, in the same
  * serialised form PF1 stores its own (`generateChatMetadata`, action-use.mjs ~1413). That is not
  * bookkeeping — it is what makes the card's own Apply button work. PF1's handler
@@ -135,25 +193,34 @@ function registerConfirmationOverride() {
  * @returns {Promise<{ total: number, formula: string, rolls: object[] }|null>}
  */
 export async function rollDeferredCritDamage(message, { attackIndex = 0 } = {}) {
-  const context = resolveAction(message);
-  if (!context) {
+  const action = resolveAction(message);
+  if (!action) {
     ui.notifications.warn(`${MODULE_ID}: could not find the action behind this card to roll critical damage.`);
     return null;
   }
 
-  const { action, item, critMult } = context;
+  const kept = message.getFlag(MODULE_ID, CRIT_INPUTS_FLAG)?.[attackIndex] ?? {};
 
   // PF1 rolls the critical pass (critMult - 1) times, incrementing critCount each pass; the
   // multiplier is "the normal hit plus this many extra instances", not a multiplication.
-  const rollData = action.getRollData?.() ?? item.getRollData?.() ?? {};
+  const rollData = action.getRollData();
   rollData.critCount = 0;
+  if (kept.ablMult != null) rollData.ablMult = kept.ablMult;
+  if (kept.cl != null) rollData.cl = kept.cl;
+  if (kept.size != null) rollData.size = kept.size;
+  if (kept.itemSize != null && rollData.item) rollData.item.size = kept.itemSize;
 
   const rolls = [];
-  const repeats = Math.max(1, (Number(critMult) || 2) - 1);
+  const repeats = critMultOf(message, attackIndex, action) - 1;
 
   for (let i = 0; i < repeats; i++) {
     rollData.critCount++;
-    rolls.push(...(await action.rollDamage({ data: rollData, critical: true })));
+    rolls.push(...(await action.rollDamage({
+      data: rollData,
+      critical: true,
+      extraParts: [...(kept.extraParts ?? [])],
+      conditionalParts: damageParts(kept.conditionalParts),
+    })));
   }
 
   if (!rolls.length) return null;
@@ -250,14 +317,6 @@ async function storeCritDamage(message, attackIndex, serialised) {
 function resolveAction(message) {
   const actorUuid = message?.system?.actor;
   const actor = (actorUuid ? fromUuidSync(actorUuid) : null) ?? ChatMessage.getSpeakerActor(message?.speaker);
-  if (!actor) return null;
-
-  const item = actor.items?.get(message?.system?.item?.id);
-  if (!item) return null;
-
-  const action = item.actions?.get(message?.system?.action?.id) ?? item.defaultAction;
-  if (!action) return null;
-
-  const critMult = message?.system?.config?.critMult ?? action.data?.ability?.critMult ?? 2;
-  return { actor, item, action, critMult };
+  const item = actor?.items?.get(message?.system?.item?.id);
+  return item?.actions?.get(message?.system?.action?.id) ?? item?.defaultAction ?? null;
 }

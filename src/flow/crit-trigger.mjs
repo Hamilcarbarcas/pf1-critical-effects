@@ -19,6 +19,7 @@ import { isCritImmune, critImmunitySources } from "../integrations/defense-manag
 import { displayName } from "../integrations/token-randomizer.mjs";
 import { startCritResolution } from "./crit-dialog.mjs";
 import { offerLethalButton } from "./lethal.mjs";
+import { critMultOf } from "../integrations/pf1-pipeline.mjs";
 import { onAttackCard } from "../integrations/sequential-attacks.mjs";
 import { isDeferred } from "./confirm-deferral.mjs";
 import { isSpellItem } from "../wild/surge-flow.mjs";
@@ -51,14 +52,15 @@ async function attachCritButton(actionUse, message) {
 
   // The first threatening attack seeds the resolution; a full attack that threatens twice is a
   // GM call about which one to resolve, and re-running the button covers the second.
-  const [{ atk: first, index }] = found;
+  const [{ index }] = found;
 
   const targets = actionUse.shared?.targets ?? [];
 
   // A spell's crit is a wild surge rather than a critical effect (WILD-SURGE.md §4); same button
   // type, so the immunity marking and §7.8's offer and withdraw treat it like any other.
   const item = actionUse.shared?.item ?? actionUse.item;
-  const look = isSpellItem(item, actionUse.shared?.action ?? actionUse.action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
+  const action = actionUse.shared?.action ?? actionUse.action;
+  const look = isSpellItem(item, action) ? spellCritButton() : { label: "Critical Effect", icon: "fa-solid fa-burst" };
 
   await addButtons(message, [{
     type: BUTTON_TYPE,
@@ -66,7 +68,7 @@ async function attachCritButton(actionUse, message) {
     gmOnly: true,
     data: {
       targetTokenId: targets[0]?.id ?? null,
-      critMult: first.chatAttack?.rollData?.critMult ?? actionUse.shared?.action?.data?.ability?.critMult ?? 2,
+      critMult: critMultOf(message, index, action),
       attackIndex: index,
       indices: found.map((f) => f.index), // §7.8: withdraw takes attacks off one at a time
       threatCount: found.length,
@@ -155,7 +157,7 @@ async function openWeaponResolution({ descriptor, message, actor, item, action, 
       item,
       action,
       attackerActor: actor,
-      critMult: descriptor.data?.critMult ?? message?.system?.config?.critMult ?? 2,
+      critMult: descriptor.data?.critMult ?? critMultOf(message, descriptor.data?.attackIndex ?? 0, action),
       damageType: damageTypeOf(action),
     },
   });

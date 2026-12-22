@@ -213,6 +213,13 @@
   (One Eye)*, which is a different buff from *Permanently Blinded*.
 
 ### Fixed
+- **Deferred critical damage counts everything the attack had.** Power Attack, Deadly Aim, the damage
+  bonus typed in the attack dialog, and conditional modifiers ticked there were left out.
+- **The right multiplier on a full attack.** A ×3 or ×4 weapon could deal ×2 damage when the last
+  attack of the full attack wasn't a threat.
+- **Secondary natural attacks count as secondary** in a critical's Power roll.
+- **A player's treatment checks work.** A Heal check started by a player (dedicated healing, or an On
+  Use skill check) was ignored even when it passed.
 - **The free attempt to pull a lodged weapon is used up when it fails.** The card button could be
   clicked again until it succeeded.
 - **The victim pulling the weapon out clears the attacker's side too.** It used to leave *Weapon

@@ -43,10 +43,12 @@ const GM_HANDLERS = {
   /** Create a pf1 roll request on behalf of any client — `createRequest` is GM-gated and
    *  returns undefined for a non-GM caller.
    *  args: createRequest options (see pf1-roll-requests api.md)
-   *  returns: { messageId } | null — the ChatMessage itself is not socket-serialisable. */
+   *  returns: with `awaitResult`, { total, passed } once it is rolled, or null; else
+   *  { messageId } | null, as the ChatMessage itself is not socket-serialisable. */
   createRollRequest: async (args) => {
-    const message = await game.pf1RollRequests?.createRequest(args);
-    return message ? { messageId: message.id } : null;
+    const out = await game.pf1RollRequests?.createRequest(args);
+    if (!out) return null;
+    return args.awaitResult ? { total: out.total ?? null, passed: !!out.passed } : { messageId: out.id };
   },
 };
 
