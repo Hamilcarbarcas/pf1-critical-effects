@@ -213,6 +213,10 @@
   (One Eye)*, which is a different buff from *Permanently Blinded*.
 
 ### Fixed
+- **Five broken-bone buffs now heal as their text says.** Shattered Leg (DC 15, 30 healing) and
+  Shattered Neck (DC 25, 80 healing) were set up with the numbers of the broken versions. The text of
+  Shattered Foot (20 healing), Broken Ankle (DC 10, 10 healing), and Broken Knee (DC 10, 15 healing)
+  now matches their settings. Buffs already on actors keep their old numbers.
 - **Deferred critical damage counts everything the attack had.** Power Attack, Deadly Aim, the damage
   bonus typed in the attack dialog, and conditional modifiers ticked there were left out.
 - **The right multiplier on a full attack.** A ×3 or ×4 weapon could deal ×2 damage when the last

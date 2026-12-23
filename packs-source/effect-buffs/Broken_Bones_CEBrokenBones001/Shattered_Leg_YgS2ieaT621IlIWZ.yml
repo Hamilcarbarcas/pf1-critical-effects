@@ -54,9 +54,9 @@ flags:
       skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
-      dc: 10
+      dc: 15
       received: 0
-      required: 15
+      required: 30
       treated: false
     onUse:
       KRYUYq05iuulGBDH:
