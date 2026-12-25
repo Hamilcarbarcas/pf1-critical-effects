@@ -27,6 +27,10 @@ actions' On Use sections switch to PF1's new skill names; the README has the cal
 - With pf1-sequential-attacks, a spell cast as several cards is still checked for wild magic once.
 
 ### Fixed
+- **Five broken-bone buffs now heal as their text says.** Shattered Leg (DC 15, 30 healing) and
+  Shattered Neck (DC 25, 80 healing) were set up with the numbers of the broken versions. The text of
+  Shattered Foot (20 healing), Broken Ankle (DC 10, 10 healing), and Broken Knee (DC 10, 15 healing)
+  now matches their settings. Buffs already on actors keep their old numbers.
 - **Deferred critical damage rolls with what the attack had.** Fired magic ammunition, bonuses that
   depend on the conditionals ticked in the dialog, roll data added during the attack, and abilities
   lent to the weapon for that attack were left out when critical damage was rolled from the card.
