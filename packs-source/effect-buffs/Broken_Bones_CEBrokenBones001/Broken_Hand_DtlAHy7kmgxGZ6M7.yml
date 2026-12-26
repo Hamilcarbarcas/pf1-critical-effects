@@ -2,19 +2,20 @@ _id: DtlAHy7kmgxGZ6M7
 _key: '!items!DtlAHy7kmgxGZ6M7'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777844850114
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1779744211312
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -22,7 +23,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
       dc: 10
@@ -53,86 +53,45 @@ ownership:
 sort: 1800000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-    - _id: a4OHpeXvx1WedkiN
-      actionType: other
+      sort: 0
+    a4OHpeXvx1WedkiN:
+      _id: a4OHpeXvx1WedkiN
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Use Hand
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 100000
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: skills
-      text: -4 on all checks using broken hand.
-    - target: attack
+    UszlnGWP4Jpv9EGZ:
+      target: attack
       text: -4 on all attacks using broken hand.
+    lDJsOLb4XRd2U5nE:
+      target: skills
+      text: -4 on all checks using broken hand.
   description:
-    instructions: ''
     value: <p>One of your hands is broken. A -4 penalty is applied to all attacks or skills that make use of that hand.</p><p>Whenever a broken hand is used in an attack or skill check, make a DC 10 Fortitude save. Failure turns the broken hand into a @UUID[Compendium.pf1-critical-effects.effect-buffs.Item.ivgNBGa4U5G6HtGr]{Shattered Hand}.</p><p>A broken hand can be healed by making a DC 10 Heal check to set the bone, followed by 10 points of healing dedicated to the break (dedicated healing does not heal hit point damage).</p>
   duration:
-    end: ''
-    start: -15704786016
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

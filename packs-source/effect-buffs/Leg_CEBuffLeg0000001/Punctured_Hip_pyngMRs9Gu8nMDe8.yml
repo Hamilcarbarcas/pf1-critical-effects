@@ -2,14 +2,14 @@ _id: pyngMRs9Gu8nMDe8
 _key: '!items!pyngMRs9Gu8nMDe8'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798238346840
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -39,47 +39,11 @@ ownership:
   default: 0
 sort: 1500000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
   conditions:
     - bleed
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>4d6 deep bleed, leg useless until healed</p><ul><li><p>Speed reduced to 5 feet</p></li><li><p>Cannot take a 5 foot step</p></li><li><p>Cannot run or charge</p></li><li><p>-8 to Acrobatics, Climb, Ride, Stealth, and Swim checks</p></li><li><p>Cannot perform the Bull Rush or Overrun Combat Maneuvers</p></li><li><p>Cannot make attacks with the injured leg</p></li><li><p>-8 Penalty to CMB and CMD</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

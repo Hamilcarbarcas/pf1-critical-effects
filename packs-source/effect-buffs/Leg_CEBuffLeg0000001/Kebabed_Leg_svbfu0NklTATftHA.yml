@@ -2,14 +2,14 @@ _id: svbfu0NklTATftHA
 _key: '!items!svbfu0NklTATftHA'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -38,95 +38,54 @@ ownership:
   default: 0
 sort: 1600000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: UXj8IGUt
+    AlbFzLwX:
+      _id: AlbFzLwX
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: skill.swim
       type: untyped
-    - _id: z6EssF2m
+    U7qGEE4w:
+      _id: U7qGEE4w
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: cmd
       type: untyped
-    - _id: vg8X0saN
+    UXj8IGUt:
+      _id: UXj8IGUt
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.rid
+      target: skill.acrobatics
       type: untyped
-    - _id: Wjbt9rgb
+    Wjbt9rgb:
+      _id: Wjbt9rgb
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.ste
+      target: skill.stealth
       type: untyped
-    - _id: AlbFzLwX
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: nZvfM1mb
-      formula: min(@attributes.speed.land.total, 5)
+    nZvfM1mb:
+      _id: nZvfM1mb
+      formula: min(@movement.land.total, 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: wpMgPtK3
+    vg8X0saN:
+      _id: vg8X0saN
       formula: '-8'
-      operator: add
-      priority: 0
+      target: skill.ride
+      type: untyped
+    wpMgPtK3:
+      _id: wpMgPtK3
+      formula: '-8'
       target: cmb
       type: untyped
-    - _id: U7qGEE4w
+    z6EssF2m:
+      _id: z6EssF2m
       formula: '-8'
-      operator: add
-      priority: 0
-      target: cmd
+      target: skill.climb
       type: untyped
   conditions:
     - bleed
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>8d6 deep bleed, leg useless until healed</p><ul><li><p>Speed reduced to 5 feet</p></li><li><p>Cannot take a 5 foot step</p></li><li><p>Cannot run or charge</p></li><li><p>-8 to Acrobatics, Climb, Ride, Stealth, and Swim checks</p></li><li><p>Cannot perform the Bull Rush or Overrun Combat Maneuvers</p></li><li><p>Cannot make attacks with the injured leg</p></li><li><p>-8 Penalty to CMB and CMD</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

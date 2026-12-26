@@ -2,14 +2,14 @@ _id: ctwj9cvDQke8oWVo
 _key: '!items!ctwj9cvDQke8oWVo'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,94 +26,54 @@ ownership:
   default: 0
 sort: 1300000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: LA9MaYnZ
+    9w5yWI3c:
+      _id: 9w5yWI3c
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: cmb
       type: untyped
-    - _id: E0knWwnR
+    E0knWwnR:
+      _id: E0knWwnR
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.climb
       type: untyped
-    - _id: IGJ2hImA
+    IGJ2hImA:
+      _id: IGJ2hImA
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.rid
+      target: skill.ride
       type: untyped
-    - _id: SJzbFdIo
+    LA9MaYnZ:
+      _id: LA9MaYnZ
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.ste
+      target: skill.acrobatics
       type: untyped
-    - _id: MHb5MEF7
+    MHb5MEF7:
+      _id: MHb5MEF7
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.swm
+      target: skill.swim
       type: untyped
-    - _id: dvRrcbDt
-      formula: min(@attributes.speed.land.total, 5)
+    SJzbFdIo:
+      _id: SJzbFdIo
+      formula: '-8'
+      target: skill.stealth
+      type: untyped
+    dvRrcbDt:
+      _id: dvRrcbDt
+      formula: min(@movement.land.total, 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: 9w5yWI3c
+    k1Sq51cn:
+      _id: k1Sq51cn
       formula: '-8'
-      operator: add
-      priority: 0
-      target: cmb
-      type: untyped
-    - _id: k1Sq51cn
-      formula: '-8'
-      operator: add
-      priority: 0
       target: cmd
       type: untyped
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>Leg useless 1d4 rounds</p><ul><li><p>Speed reduced to 5 feet</p></li><li><p>Cannot take a 5 foot step</p></li><li><p>Cannot run or charge</p></li><li><p>-8 to Acrobatics, Climb, Ride, Stealth, and Swim checks</p></li><li><p>Cannot perform the Bull Rush or Overrun Combat Maneuvers</p></li><li><p>Cannot make attacks with the injured leg</p></li><li><p>-8 Penalty to CMB and CMD</p></li></ul>
   duration:
     end: initiative
     units: round
     value: 1d4
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

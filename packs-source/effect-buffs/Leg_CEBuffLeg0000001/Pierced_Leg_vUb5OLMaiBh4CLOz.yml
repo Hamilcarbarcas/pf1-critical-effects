@@ -2,14 +2,14 @@ _id: vUb5OLMaiBh4CLOz
 _key: '!items!vUb5OLMaiBh4CLOz'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -38,95 +38,54 @@ ownership:
   default: 0
 sort: 1700000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: H9bTCwCT
-      formula: max(5, floor(@attributes.speed.land.total  / 10) * 5)
+    4k4mHMVn:
+      _id: 4k4mHMVn
+      formula: '-6'
+      target: skill.stealth
+      type: untyped
+    4mZR4Dgr:
+      _id: 4mZR4Dgr
+      formula: '-6'
+      target: skill.swim
+      type: untyped
+    H9bTCwCT:
+      _id: H9bTCwCT
+      formula: max(5, floor(@movement.land.total  / 10) * 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: QxWmnYzD
+    QxWmnYzD:
+      _id: QxWmnYzD
       formula: '-6'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: skill.acrobatics
       type: untyped
-    - _id: wXvoP8Az
+    cBoUCr82:
+      _id: cBoUCr82
       formula: '-6'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: cmd
       type: untyped
-    - _id: dKgEfWkN
+    dKgEfWkN:
+      _id: dKgEfWkN
       formula: '-6'
-      operator: add
-      priority: 0
-      target: skill.rid
+      target: skill.ride
       type: untyped
-    - _id: 4k4mHMVn
+    vOqWfiat:
+      _id: vOqWfiat
       formula: '-6'
-      operator: add
-      priority: 0
-      target: skill.ste
-      type: untyped
-    - _id: 4mZR4Dgr
-      formula: '-6'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: vOqWfiat
-      formula: '-6'
-      operator: add
-      priority: 0
       target: cmb
       type: untyped
-    - _id: cBoUCr82
+    wXvoP8Az:
+      _id: wXvoP8Az
       formula: '-6'
-      operator: add
-      priority: 0
-      target: cmd
+      target: skill.climb
       type: untyped
   conditions:
     - bleed
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>2d6 deep bleed, and you suffer the following penalties until healed:</p><ul><li><p>Half movement</p></li><li><p>Cannot run or charge</p></li><li><p>-6 to Acrobatics, Climb, Stealth, and Swim checks</p></li><li><p>Cannot perform Bull Rush or Overrun combat maneuvers</p></li><li><p>-6 penalty to CMB and CMD</p></li><li><p>-6 to attacks using the injured leg</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

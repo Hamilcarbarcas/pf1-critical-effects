@@ -2,14 +2,14 @@ _id: Umdoo6V1ZILzven0
 _key: '!items!Umdoo6V1ZILzven0'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786910646033
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,88 +26,45 @@ ownership:
   default: 0
 sort: 0
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: cYENikka
+    87a0Kjkj:
+      _id: 87a0Kjkj
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.apr
-      type: untypedPerm
-    - _id: fWNcKRn3
-      formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.crf
-      type: untypedPerm
-    - _id: VOdqdahk
-      formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.dev
-      type: untypedPerm
-    - _id: EDvybvBl
-      formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.per
-      type: untypedPerm
-    - _id: JYQVJDoQ
-      formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.sen
-      type: untypedPerm
-    - _id: rYseShbw
-      formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.spl
-      type: untypedPerm
-    - _id: 87a0Kjkj
-      formula: '-2'
-      operator: add
-      priority: 0
       target: rattack
       type: untypedPerm
-  conditions: []
-  contextNotes: []
+    EDvybvBl:
+      _id: EDvybvBl
+      formula: '-2'
+      target: skill.perception
+      type: untypedPerm
+    JYQVJDoQ:
+      _id: JYQVJDoQ
+      formula: '-2'
+      target: skill.senseMotive
+      type: untypedPerm
+    VOdqdahk:
+      _id: VOdqdahk
+      formula: '-2'
+      target: skill.disableDevice
+      type: untypedPerm
+    cYENikka:
+      _id: cYENikka
+      formula: '-2'
+      target: skill.appraise
+      type: untypedPerm
+    fWNcKRn3:
+      _id: fWNcKRn3
+      formula: '-2'
+      target: skill.craft
+      type: untypedPerm
+    rYseShbw:
+      _id: rYseShbw
+      formula: '-2'
+      target: skill.spellcraft
+      type: untypedPerm
   description:
-    instructions: ''
     value: <p>You have permanently lost the use of one eye. You suffer the following penalties:</p><ul><li><p>-2 to appraise, craft, disable device, perception, sense motive, and spellcraft checks</p></li><li><p>-2 to ranged attacks</p></li></ul><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

@@ -2,40 +2,53 @@ _id: indkK9vv0zFP4vCV
 _key: '!items!indkK9vv0zFP4vCV'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777845890380
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1779744211312
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects:
   - _id: DF6bMEy0OY79fVoE
     _key: '!items.effects!indkK9vv0zFP4vCV.DF6bMEy0OY79fVoE'
     _stats:
       compendiumSource: null
-      coreVersion: '13.351'
+      coreVersion: '14.371'
+      createdTime: null
       duplicateSource: null
       exportSource: null
       lastModifiedBy: null
+      modifiedTime: null
       systemId: pf1
       systemVersion: '11.11'
-    changes: []
     description: ''
     disabled: false
     duration:
-      combat: null
-      startTime: -15704786016
+      expired: false
+      expiry: null
+      units: seconds
+      value: null
     flags:
       pf1:
         tracker: true
+    folder: null
     img: icons/skills/wounds/bone-broken-marrow-red.webp
     name: Broken Hand
-    origin: .Item.y5e0S2cUC0067S0o
+    origin: null
+    showIcon: 1
     sort: 0
+    start:
+      combat: null
+      combatant: null
+      initiative: null
+      round: null
+      time: -15704786016
+      turn: null
     statuses: []
     system:
+      changes: []
       end: turnStart
     tint: '#ffffff'
     transfer: true
@@ -44,6 +57,7 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -51,7 +65,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
       dc: 15
@@ -73,68 +86,31 @@ ownership:
 sort: 1300000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 0
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: skills
+    0UKZylOgJGK1KO3h:
+      target: attack
       text: Fractured arm unusable.
-    - target: attack
+    jeSORQUmZ3OdLr7Y:
+      target: skills
       text: Fractured arm unusable.
   description:
-    instructions: ''
     value: <p>A shattered arm involves multiple breaks of multiple arm bones. A shattered arm is unusable until healed.</p><p>A shattered arm can be healed by making a DC 15 Heal check to set the bones, followed by 30 points of healing dedicated to the break (dedicated healing does not heal hit point damage) and at least one long rest. A @UUID[Compendium.pf1.spells.Item.fxz69pwpqt9b6uss]{Restoration, Lesser} spell can be used in place of a long rest.</p>
   duration:
-    end: ''
-    start: -15704786016
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

@@ -2,40 +2,53 @@ _id: R9M1ohw49YFAdyZY
 _key: '!items!R9M1ohw49YFAdyZY'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777846839030
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1779744211312
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects:
   - _id: xlXggERoC6KGbixG
     _key: '!items.effects!R9M1ohw49YFAdyZY.xlXggERoC6KGbixG'
     _stats:
       compendiumSource: null
-      coreVersion: '13.351'
+      coreVersion: '14.371'
+      createdTime: null
       duplicateSource: null
       exportSource: null
       lastModifiedBy: null
+      modifiedTime: null
       systemId: pf1
       systemVersion: '11.11'
-    changes: []
     description: ''
     disabled: false
     duration:
-      combat: null
-      startTime: -15704786016
+      expired: false
+      expiry: null
+      units: seconds
+      value: null
     flags:
       pf1:
         tracker: true
+    folder: null
     img: icons/skills/wounds/bone-broken-marrow-red.webp
     name: Broken Hand
-    origin: .Item.8P0vYY9SnYRqNsEa
+    origin: null
+    showIcon: 1
     sort: 0
+    start:
+      combat: null
+      combatant: null
+      initiative: null
+      round: null
+      time: -15704786016
+      turn: null
     statuses: []
     system:
+      changes: []
       end: turnStart
     tint: '#ffffff'
     transfer: true
@@ -44,6 +57,7 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -51,7 +65,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
       dc: 10
@@ -82,96 +95,55 @@ ownership:
 sort: 1500000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-    - _id: a4OHpeXvx1WedkiN
-      actionType: other
+      sort: 0
+    a4OHpeXvx1WedkiN:
+      _id: a4OHpeXvx1WedkiN
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Use Foot
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 100000
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: QdGMj1Sn
+    QdGMj1Sn:
+      _id: QdGMj1Sn
       formula: '-2'
-      operator: add
-      priority: 0
       target: ac
       type: untyped
-    - _id: oYZN257X
-      formula: max(floor(@attributes.speed.land.total / 10) * 5, 5)
+    oYZN257X:
+      _id: oYZN257X
+      formula: max(floor(@movement.land.total / 10) * 5, 5)
       operator: set
       priority: -10
       target: landSpeed
       type: untyped
-  conditions: []
   contextNotes:
-    - target: dexSkills
+    6rsB5efBjedD0WUH:
+      target: dexSkills
       text: -2 to if the check involves movement.
   description:
-    instructions: ''
     value: <p>A broken foot is difficult and painful to put any amount of weight on. <a data-article-privacy="public" data-article-id="34340b9b-7215-410b-a17a-992036d613f0" data-template-type="article" class="article-link article-explorer-link tooltipstered" data-article="34340b9b-7215-410b-a17a-992036d613f0" href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/movement-article">Movement</a> rates are halved, and a -2 penalty is applied to AC and <span class="world-variable world-variable-string ability-score-dexterity"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/ability-scores-article#dexterity" target="_blank">Dexterity</a> checks that involve movement</span>.</p><p>A character with both feet broken instead takes a -4 penalty to AC and <span class="world-variable world-variable-string ability-score-dexterity"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/ability-scores-article#dexterity" target="_blank">Dexterity</a></span> checks that involve movement, and has a movement rate of 5 feet.</p><p>A character with a broken foot may elect to move at full speed, and even take a <span class="world-variable world-variable-string actions-in-combat-run"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/actions-in-combat-article#run" target="_blank">Run</a></span> action, but they must make a DC 10 <span class="world-variable world-variable-string saving-throw-fortitude-save"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/saving-throws-article#fortitude_save" target="_blank">Fortitude Save</a></span> after each such act or turn their broken foot into a @UUID[Compendium.pf1-critical-effects.effect-buffs.Item.c1gTv6FnlGSUo3ZM]{Shattered Foot}.</p><p>A broken foot can be healed by making a DC 10 Heal check to set the bone, followed by 10 points of healing dedicated to the break (dedicated healing does not heal hit point damage).</p>
   duration:
-    end: ''
-    start: -15704702526
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

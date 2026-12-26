@@ -2,40 +2,53 @@ _id: iW21pBBpukvTBKWP
 _key: '!items!iW21pBBpukvTBKWP'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777845759979
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: 5TJ0maasMfWJUe3N
-  modifiedTime: 1782252593053
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects:
   - _id: DF6bMEy0OY79fVoE
     _key: '!items.effects!iW21pBBpukvTBKWP.DF6bMEy0OY79fVoE'
     _stats:
       compendiumSource: null
-      coreVersion: '13.351'
+      coreVersion: '14.371'
+      createdTime: null
       duplicateSource: null
       exportSource: null
       lastModifiedBy: null
+      modifiedTime: null
       systemId: pf1
       systemVersion: '11.11'
-    changes: []
     description: ''
     disabled: false
     duration:
-      combat: null
-      startTime: -15704786016
+      expired: false
+      expiry: null
+      units: seconds
+      value: null
     flags:
       pf1:
         tracker: true
+    folder: null
     img: icons/skills/wounds/bone-broken-marrow-red.webp
     name: Broken Hand
-    origin: .Item.y5e0S2cUC0067S0o
+    origin: null
+    showIcon: 1
     sort: 0
+    start:
+      combat: null
+      combatant: null
+      initiative: null
+      round: null
+      time: -15704786016
+      turn: null
     statuses: []
     system:
+      changes: []
       end: turnStart
     tint: '#ffffff'
     transfer: true
@@ -44,6 +57,7 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -51,7 +65,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
       dc: 10
@@ -82,86 +95,45 @@ ownership:
 sort: 1200000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-    - _id: a4OHpeXvx1WedkiN
-      actionType: other
+      sort: 0
+    a4OHpeXvx1WedkiN:
+      _id: a4OHpeXvx1WedkiN
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Use Arm
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 100000
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: skills
-      text: -4 on all checks using broken hand.
-    - target: attack
+    485hGHEFsIIM5OjL:
+      target: attack
       text: -4 on all attacks using broken hand.
+    dqSrHvWnANsonTQx:
+      target: skills
+      text: -4 on all checks using broken hand.
   description:
-    instructions: ''
     value: <p>A broken arm covers any break between the shoulder and wrist, and makes it difficult to use the arm or hand effectively.</p><p>A -6 penalty is incurred to any roll relying on the use of said arm.</p><p>Whenever a broken arm is used in an attack or skill check, make a DC 10 Fortitude save. Failure turns the broken arm into a @UUID[Compendium.pf1-critical-effects.effect-buffs.Item.indkK9vv0zFP4vCV]{Shattered Arm}.</p><p>A broken arm can be healed by making a DC 10 Heal check to set the bone, followed by 15 points of healing dedicated to the break (dedicated healing does not heal hit point damage).</p>
   duration:
-    end: ''
-    start: -15704702412
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

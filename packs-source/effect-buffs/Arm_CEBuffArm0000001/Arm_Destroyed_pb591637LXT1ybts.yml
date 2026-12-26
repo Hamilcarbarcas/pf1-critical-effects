@@ -2,14 +2,14 @@ _id: pb591637LXT1ybts
 _key: '!items!pb591637LXT1ybts'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786937359463
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,76 +26,35 @@ ownership:
   default: 0
 sort: 2100000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: B8YdUCXB
+    B8YdUCXB:
+      _id: B8YdUCXB
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.climb
       type: untypedPerm
-    - _id: CBQ9PYAE
+    CBQ9PYAE:
+      _id: CBQ9PYAE
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.craft
       type: untypedPerm
-    - _id: v6oeqdh5
+    LLM9EP74:
+      _id: LLM9EP74
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.sleightOfHand
       type: untypedPerm
-    - _id: LLM9EP74
+    e7XzEonE:
+      _id: e7XzEonE
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.slt
+      target: skill.useMagicDevice
       type: untypedPerm
-    - _id: e7XzEonE
+    v6oeqdh5:
+      _id: v6oeqdh5
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.umd
+      target: skill.disableDevice
       type: untypedPerm
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>Your arm has been rendered permanently useless.</p><ul><li><p>-8 to climb, craft, disable device, sleight of hand, and use magic device checks</p></li><li><p>Cannot wield 2 handed weapons, dual wield, or wield a shield and weapon</p></li><li><p>Requies a concentration check (DC 15 + 2x the level of the spell) cast spells with somatic components</p></li></ul><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

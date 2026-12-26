@@ -2,14 +2,14 @@ _id: EOAGjVNNGv8BuPon
 _key: '!items!EOAGjVNNGv8BuPon'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786908317879
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,76 +26,37 @@ ownership:
   default: 0
 sort: 800000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: Lqj93UDV
+    EDZ0VPn1:
+      _id: EDZ0VPn1
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.disableDevice
       type: untypedPerm
-    - _id: daMF7Xww
+    Lqj93UDV:
+      _id: Lqj93UDV
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.climb
       type: untypedPerm
-    - _id: EDZ0VPn1
+    daMF7Xww:
+      _id: daMF7Xww
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.craft
       type: untypedPerm
-    - _id: jxucY9BX
+    jxucY9BX:
+      _id: jxucY9BX
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.slt
+      target: skill.sleightOfHand
       type: untypedPerm
-    - _id: tB3IxxWS
+    tB3IxxWS:
+      _id: tB3IxxWS
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.umd
+      target: skill.useMagicDevice
       type: untypedPerm
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>Arm useless for 1d4 rounds</p><ul><li><p>-10 to climb, craft, disable device, sleight of hand, and use magic device checks</p></li><li><p>Cannot wield 2 handed weapons, dual wield, or wield a shield and weapon</p></li><li><p>Requies a concentration check (DC 15 + 2x the level of the spell) to cast spells with somatic components</p></li></ul>
   duration:
     end: initiative
     units: round
     value: 1d4
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

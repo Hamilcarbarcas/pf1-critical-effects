@@ -2,14 +2,14 @@ _id: 82fbzo287LU9Ygd9
 _key: '!items!82fbzo287LU9Ygd9'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936694678
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056010
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,94 +26,52 @@ ownership:
   default: 0
 sort: 300000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: 8JNH42KM
-      formula: max(5, floor(@attributes.speed.land.total  / 10) * 5)
+    8JNH42KM:
+      _id: 8JNH42KM
+      formula: max(5, floor(@movement.land.total  / 10) * 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: EDXOZbg6
+    8aLv71G5:
+      _id: 8aLv71G5
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: skill.ride
       type: untyped
-    - _id: rA7XkWuk
+    EDXOZbg6:
+      _id: EDXOZbg6
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.acrobatics
       type: untyped
-    - _id: 8aLv71G5
+    cN336Y5W:
+      _id: cN336Y5W
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.rid
+      target: skill.swim
       type: untyped
-    - _id: lwBlfGpj
+    lwBlfGpj:
+      _id: lwBlfGpj
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.ste
+      target: skill.stealth
       type: untyped
-    - _id: cN336Y5W
+    p9uTLAeR:
+      _id: p9uTLAeR
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: uquUPvHH
-      formula: '-4'
-      operator: add
-      priority: 0
-      target: cmb
-      type: untyped
-    - _id: p9uTLAeR
-      formula: '-4'
-      operator: add
-      priority: 0
       target: cmd
       type: untyped
-  conditions: []
-  contextNotes: []
+    rA7XkWuk:
+      _id: rA7XkWuk
+      formula: '-4'
+      target: skill.climb
+      type: untyped
+    uquUPvHH:
+      _id: uquUPvHH
+      formula: '-4'
+      target: cmb
+      type: untyped
   description:
-    instructions: ''
     value: <p>Your foot has been permanently severed.</p><ul><li><p>Half movement</p></li><li><p>Cannot run</p></li><li><p>-4 to Acrobatics, Climb, Stealth, and Swim checks</p></li><li><p>Cannot perform Bull Rush or Overrun combat maneuvers</p></li><li><p>-4 penalty to CMB and CMD</p></li><li><p>-4 to attacks using the injured leg</p></li></ul><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

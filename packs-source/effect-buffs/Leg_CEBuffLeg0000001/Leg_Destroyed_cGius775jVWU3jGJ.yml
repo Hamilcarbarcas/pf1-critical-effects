@@ -2,14 +2,14 @@ _id: cGius775jVWU3jGJ
 _key: '!items!cGius775jVWU3jGJ'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,94 +26,52 @@ ownership:
   default: 0
 sort: 1200000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: X2gGd5Xw
+    GiyOLLKq:
+      _id: GiyOLLKq
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: cmb
       type: untyped
-    - _id: RClLJEoo
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
-      type: untyped
-    - _id: ZKFbXfyY
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.rid
-      type: untyped
-    - _id: yJ85YYq7
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.ste
-      type: untyped
-    - _id: kHcEU5gc
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: M4LJVnvk
-      formula: min(@attributes.speed.land.total, 5)
+    M4LJVnvk:
+      _id: M4LJVnvk
+      formula: min(@movement.land.total, 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: GiyOLLKq
+    RClLJEoo:
+      _id: RClLJEoo
       formula: '-8'
-      operator: add
-      priority: 0
-      target: cmb
+      target: skill.climb
       type: untyped
-    - _id: fzuXINzY
+    X2gGd5Xw:
+      _id: X2gGd5Xw
       formula: '-8'
-      operator: add
-      priority: 0
+      target: skill.acrobatics
+      type: untyped
+    ZKFbXfyY:
+      _id: ZKFbXfyY
+      formula: '-8'
+      target: skill.ride
+      type: untyped
+    fzuXINzY:
+      _id: fzuXINzY
+      formula: '-8'
       target: cmd
       type: untyped
-  conditions: []
-  contextNotes: []
+    kHcEU5gc:
+      _id: kHcEU5gc
+      formula: '-8'
+      target: skill.swim
+      type: untyped
+    yJ85YYq7:
+      _id: yJ85YYq7
+      formula: '-8'
+      target: skill.stealth
+      type: untyped
   description:
-    instructions: ''
     value: <p>Your leg has been permanently destroyed</p><ul><li><p>Speed reduced to 5 feet</p></li><li><p>Cannot take a 5 foot step</p></li><li><p>Cannot run or charge</p></li><li><p>-8 to Acrobatics, Climb, Ride, Stealth, and Swim checks</p></li><li><p>Cannot perform the Bull Rush or Overrun Combat Maneuvers</p></li><li><p>Cannot make attacks with the injured leg</p></li><li><p>-8 Penalty to CMB and CMD</p></li></ul><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

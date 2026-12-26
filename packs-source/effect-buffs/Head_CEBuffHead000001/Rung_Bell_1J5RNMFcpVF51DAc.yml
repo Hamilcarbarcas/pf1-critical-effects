@@ -2,14 +2,14 @@ _id: 1J5RNMFcpVF51DAc
 _key: '!items!1J5RNMFcpVF51DAc'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786911960390
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056010
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -18,6 +18,7 @@ flags:
       triggers:
         - action: use
           trigger: onTurnEnd
+    dialogMode: -1
     hiddenBuff: false
   lilhelper:
     item:
@@ -26,7 +27,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-improved-energy-drain:
     staticEnabled: false
     staticLevels: 0
@@ -38,71 +38,37 @@ ownership:
 sort: 0
 system:
   actions:
-    - _id: EOD7DK5YLlXkD6Or
-      actionType: other
+    EOD7DK5YLlXkD6Or:
+      _id: EOD7DK5YLlXkD6Or
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Fortitude Save
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
+      sort: 0
   conditions:
     - unconscious
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>You are unconscious.</p><p>You may make a Fortitude Save at end of each round to come to.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
   scriptCalls:
-    - _id: cvNSrc63
+    cvNSrc63:
+      _id: cvNSrc63
       category: use
       hidden: false
-      img: null
       name: ''
       type: macro
       value: Compendium.pf1-critical-effects.macros.Macro.aRyWPVHwyFbktitf
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
   uses:
-    autoDeductChargesCost: ''
     maxFormula: '1'
     per: round
-    rechargeFormula: ''
     value: 1
 type: buff

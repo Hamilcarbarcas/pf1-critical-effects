@@ -2,14 +2,14 @@ _id: GEJyzBVpl6dNIhQ1
 _key: '!items!GEJyzBVpl6dNIhQ1'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786903708130
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -23,7 +23,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: 0
   pf1-bleed-effects:
     dot:
       instances:
@@ -55,82 +54,40 @@ ownership:
 sort: 0
 system:
   actions:
-    - _id: ZOGyzHl3zraGxBP7
-      actionType: other
+    ZOGyzHl3zraGxBP7:
+      _id: ZOGyzHl3zraGxBP7
       activation:
-        cost: 1
         type: full
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Replace Innards
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-    - _id: fIqNUXsTLKul0tII
-      actionType: other
+      sort: 0
+    fIqNUXsTLKul0tII:
+      _id: fIqNUXsTLKul0tII
       activation:
-        cost: 1
         type: move
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Hold Innards In
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
-  contextNotes: []
+      sort: 100000
   description:
-    instructions: ''
     value: <p>Your stomach has been sliced open, spilling your internal organs.</p><p>You take 1d4 constitution damage each round your internals are spilled.</p><p>As a full-round action your internals can be replaced within your stomach. If you attempt this yourself, you must make a DC 15 Fortitude Save to do so.</p><p>It is a move action each round to hold them in, and requires at least one hand to do so. If they are not held in for a round, they spill back out and you resume taking constitution damage.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
   flags:
-    boolean: {}
     dictionary:
       spilled: '1'
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

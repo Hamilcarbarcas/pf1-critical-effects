@@ -2,41 +2,54 @@ _id: Orc79SZfeZoOMovb
 _key: '!items!Orc79SZfeZoOMovb'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777852313243
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786908603683
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects:
   - _id: xlXggERoC6KGbixG
     _key: '!items.effects!Orc79SZfeZoOMovb.xlXggERoC6KGbixG'
     _stats:
       compendiumSource: null
-      coreVersion: '13.351'
+      coreVersion: '14.371'
+      createdTime: null
       duplicateSource: null
       exportSource: null
       lastModifiedBy: null
+      modifiedTime: null
       systemId: pf1
       systemVersion: '11.11'
-    changes: []
     description: ''
     disabled: false
     duration:
-      combat: null
-      startTime: -15704786016
+      expired: false
+      expiry: null
+      units: seconds
+      value: null
     flags:
       pf1:
         tracker: true
+    folder: null
     img: icons/skills/wounds/bone-broken-marrow-red.webp
     name: Broken Neck
-    origin: .Item.NaI1cpZJTz1lpbHz
+    origin: null
+    showIcon: 2
     sort: 0
+    start:
+      combat: null
+      combatant: null
+      initiative: null
+      round: null
+      time: -15704786016
+      turn: null
     statuses:
       - paralyzed
     system:
+      changes: []
       end: turnStart
     tint: '#ffffff'
     transfer: true
@@ -45,6 +58,7 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
     hiddenBuff: false
   lilhelper:
     item:
@@ -53,7 +67,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   nevelas-automation-suite:
     itemReactiveEffects:
       onHitByAction: {}
@@ -92,71 +105,32 @@ ownership:
 sort: 300000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 0
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>A broken skull represents a crack or break of the skull significant enough to be paired with damage and/or inflammation to the brain. </p><p>The character's hit point total is reduced to zero (before the damage from the breaking attack is applied, putting them into the negative), and they suffer 2d4 <span class="world-variable world-variable-string condition-ability-damage"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/conditions-article#ability_damaged" target="_blank">Ability Damage</a></span> to both <span class="world-variable world-variable-string ability-score-intelligence"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/ability-scores-article#intelligence" target="_blank">Intelligence</a></span> and <span class="world-variable world-variable-string ability-score-wisdom"><a href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/ability-scores-article#wisdom" target="_blank">Wisdom</a></span> (roll each separately).</p><p>A broken skull can be healed by making a DC 20 Heal check to set the bone, followed by 40 points of healing dedicated to the break (dedicated healing does not heal hit point damage) and one full day of bed-rest. a @UUID[Compendium.pf1.spells.Item.anya5qwdjhdfyk8u]{Restoration } spell can be used in place of a full day of bed-rest.</p>
   duration:
-    end: ''
-    start: -15704080844
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
   scriptCalls:
-    - _id: Z5DnKVVH
+    Z5DnKVVH:
+      _id: Z5DnKVVH
       category: toggle
       hidden: false
-      img: null
       name: ''
       type: macro
       value: Compendium.pf1-critical-effects.macros.Macro.es8QoxQtcLiORJq6
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

@@ -2,30 +2,17 @@ _id: MWCkogS86mjdXSe1
 _key: '!items!MWCkogS86mjdXSe1'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786912697151
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
-    buffDeliveryActions:
-      G0r3ML952B3XjtWY:
-        YLodVzEnteX8de7q:
-          buffName: Slashed Brow
-          data: []
-          dcFormula: ''
-          enabled: true
-          levelFormula: ''
-          mode: deactivate
-          name: ''
-          onExisting: prompt
-          setDC: true
-          setLevel: true
     buffToggle:
       autoDelete: true
     hiddenBuff: false
@@ -36,7 +23,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: 0
   pf1-improved-energy-drain:
     staticEnabled: false
     staticLevels: 0
@@ -48,65 +34,42 @@ ownership:
 sort: 0
 system:
   actions:
-    - _id: G0r3ML952B3XjtWY
-      actionType: other
+    G0r3ML952B3XjtWY:
+      _id: G0r3ML952B3XjtWY
       activation:
-        cost: 1
         type: standard
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
+      flags:
+        astora-mod:
+          buffDelivery:
+            YLodVzEnteX8de7q:
+              buffName: Slashed Brow
+              data: []
+              dcFormula: ''
+              enabled: true
+              levelFormula: ''
+              mode: deactivate
+              name: ''
+              onExisting: prompt
+              setDC: true
+              setLevel: true
       img: Icons/ICONS/Ability_Rogue_BloodyEye.webp
       name: Wipe off
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
+      sort: 0
   conditions:
     - blind
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>Blinded 1d6 rounds or until wiped off (standard action)</p>
   duration:
     end: initiative
     units: round
     value: 1d6
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

@@ -2,14 +2,14 @@ _id: DZqjbbS4TeqUR4Da
 _key: '!items!DZqjbbS4TeqUR4Da'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786848327668
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786854509765
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798238346107
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -30,79 +30,52 @@ ownership:
 sort: 0
 system:
   actions:
-    - _id: ceWpnLodgedPull1
-      actionType: other
+    ceWpnLodgedLetGo:
+      _id: ceWpnLodgedLetGo
       activation:
-        cost: 1
-        type: move
-        unchained:
-          cost: 1
-          type: action
-      ammo:
-        type: none
-      damage:
-        parts: []
-      flags: {}
-      name: Pull Weapon Free
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
-      uses: {}
-    - _id: ceWpnLodgedLetGo
-      actionType: other
-      activation:
-        cost: 1
         type: free
         unchained:
           cost: 1
           type: free
       ammo:
         type: none
-      damage:
-        parts: []
-      flags: {}
+      duration: {}
       name: Let Go
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
-      uses: {}
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
-  contextNotes: []
+      sort: 100000
+    ceWpnLodgedPull1:
+      _id: ceWpnLodgedPull1
+      activation:
+        type: move
+        unchained:
+          cost: 1
+          type: action
+      ammo:
+        type: none
+      duration: {}
+      name: Pull Weapon Free
+      sort: 0
   description:
-    instructions: ''
     value: <p>Your weapon is lodged in your enemy. You cannot make attacks with it. You can attempt to remove it with a DC 10 Strength check as a move action. If you succeed, you deal damage equal to the attack that lodged it (not including critical damage).</p><p>So long as you hold the weapon, your movement is restricted - your movement must remain within the weapon's reach of the stuck target. Attempts to drag, reposition, or bull rush your target are made with advantage and do not provoke attacks of opportunity so long as the weapon remains stuck.</p><p>You may make an attempt to remove the weapon as a free action immediately after it is lodged.</p><p>You can let go of the weapon as a free action. It stays lodged in your enemy, and you no longer hold it.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
   scriptCalls:
-    - _id: ceWlPul1
+    ceWlLet1:
+      _id: ceWlLet1
+      category: action:ceWpnLodgedLetGo:preActivate
+      hidden: false
+      name: Skip Dialog
+      value: shared.skipDialog = true;
+    ceWlLet2:
+      _id: ceWlLet2
+      category: action:ceWpnLodgedLetGo:postUse
+      hidden: false
+      name: Let Go
+      value: await game.criticalEffects.weaponStuck.letGo(item);
+    ceWlPul1:
+      _id: ceWlPul1
       category: action:ceWpnLodgedPull1:preActivate
       hidden: false
-      img: null
       name: Strength Check
-      type: script
       value: |-
         const { strengthCheck, PULL_DC } = game.criticalEffects.weaponStuck;
         const total = await strengthCheck(actor);
@@ -113,35 +86,11 @@ system:
         shared.skipDialog = true;
         shared.pulledFree = total >= PULL_DC;
         if (!shared.pulledFree) ui.notifications.info(`${actor.name} fails to pull the weapon free (${total} vs DC ${PULL_DC}).`);
-    - _id: ceWlPul2
+    ceWlPul2:
+      _id: ceWlPul2
       category: action:ceWpnLodgedPull1:postUse
       hidden: false
-      img: null
       name: Pull Out
-      type: script
       value: if (shared.pulledFree) await game.criticalEffects.weaponStuck.pullOut(item);
-    - _id: ceWlLet1
-      category: action:ceWpnLodgedLetGo:preActivate
-      hidden: false
-      img: null
-      name: Skip Dialog
-      type: script
-      value: shared.skipDialog = true;
-    - _id: ceWlLet2
-      category: action:ceWpnLodgedLetGo:postUse
-      hidden: false
-      img: null
-      name: Let Go
-      type: script
-      value: await game.criticalEffects.weaponStuck.letGo(item);
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

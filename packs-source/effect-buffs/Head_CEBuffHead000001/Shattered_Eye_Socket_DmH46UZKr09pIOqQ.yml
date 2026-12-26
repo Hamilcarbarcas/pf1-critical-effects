@@ -2,14 +2,14 @@ _id: DmH46UZKr09pIOqQ
 _key: '!items!DmH46UZKr09pIOqQ'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786912583185
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -33,88 +33,45 @@ ownership:
   default: 0
 sort: 0
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: AlwJMM7W
+    2HcC0xfK:
+      _id: 2HcC0xfK
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.apr
+      target: skill.craft
       type: untypedPerm
-    - _id: 2HcC0xfK
+    AlwJMM7W:
+      _id: AlwJMM7W
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.appraise
       type: untypedPerm
-    - _id: CpJle7Qr
+    CpJle7Qr:
+      _id: CpJle7Qr
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.disableDevice
       type: untypedPerm
-    - _id: tvR31RjM
+    DXqQ6inG:
+      _id: DXqQ6inG
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.per
+      target: skill.spellcraft
       type: untypedPerm
-    - _id: H8UzNepD
+    H8UzNepD:
+      _id: H8UzNepD
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.sen
+      target: skill.senseMotive
       type: untypedPerm
-    - _id: DXqQ6inG
+    aNEH2ayz:
+      _id: aNEH2ayz
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.spl
-      type: untypedPerm
-    - _id: aNEH2ayz
-      formula: '-2'
-      operator: add
-      priority: 0
       target: rattack
       type: untypedPerm
-  conditions: []
-  contextNotes: []
+    tvR31RjM:
+      _id: tvR31RjM
+      formula: '-2'
+      target: skill.perception
+      type: untypedPerm
   description:
-    instructions: ''
     value: <p>Blinded in eye until healed (heal 30)</p><ul><li><p>-2 to appraise, craft, disable device, perception, sense motive, and spellcraft checks</p></li><li><p>-2 to ranged attacks</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

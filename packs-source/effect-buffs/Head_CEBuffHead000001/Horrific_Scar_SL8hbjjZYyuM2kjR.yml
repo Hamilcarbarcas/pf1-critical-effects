@@ -2,14 +2,14 @@ _id: SL8hbjjZYyuM2kjR
 _key: '!items!SL8hbjjZYyuM2kjR'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786910121504
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,70 +26,32 @@ ownership:
   default: 0
 sort: 0
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: rMpbDe2c
+    l7FcJqHL:
+      _id: l7FcJqHL
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.blf
+      target: skill.disguise
       type: untyped
-    - _id: m7yn7tIg
+    m7yn7tIg:
+      _id: m7yn7tIg
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.dip
+      target: skill.diplomacy
       type: untyped
-    - _id: l7FcJqHL
+    rMpbDe2c:
+      _id: rMpbDe2c
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.dis
+      target: skill.bluff
       type: untyped
-    - _id: ypCubYfe
+    ypCubYfe:
+      _id: ypCubYfe
       formula: '4'
-      operator: add
-      priority: 0
-      target: skill.int
+      target: skill.intimidate
       type: untyped
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>-4 penalty on all bluff, diplomacy, and disguise checks, +4 bonus on intimidate (lasts 1 month)</p>
   duration:
     end: initiative
     units: hour
     value: 24*28
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

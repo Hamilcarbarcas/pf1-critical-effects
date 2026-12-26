@@ -2,14 +2,14 @@ _id: MJ3S76fDdEOTYDwo
 _key: '!items!MJ3S76fDdEOTYDwo'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786902864760
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798238346513
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,50 +26,18 @@ ownership:
   default: 0
 sort: 1100000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: attack
+    KpoSlc7CrFzzy9YV:
+      target: skills
       text: '[[-4]] if using slit arm'
-    - target: skills
+    akGPl2uLYgXmCT8x:
+      target: attack
       text: '[[-4]] if using slit arm'
   description:
-    instructions: ''
     value: <p>-4 to attacks/checks using arm for 1d4 rounds</p>
   duration:
     end: initiative
     units: round
     value: 1d4
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

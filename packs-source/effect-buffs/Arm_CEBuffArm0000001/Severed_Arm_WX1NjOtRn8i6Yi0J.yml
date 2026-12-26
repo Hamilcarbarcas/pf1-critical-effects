@@ -2,14 +2,14 @@ _id: WX1NjOtRn8i6Yi0J
 _key: '!items!WX1NjOtRn8i6Yi0J'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786908337290
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,76 +26,35 @@ ownership:
   default: 0
 sort: 1500000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: jC7xalQp
+    3s1cYOpn:
+      _id: 3s1cYOpn
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.sleightOfHand
       type: untypedPerm
-    - _id: mYUPrTxX
+    SdqoVl3l:
+      _id: SdqoVl3l
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.disableDevice
       type: untypedPerm
-    - _id: SdqoVl3l
+    i6PIqJnP:
+      _id: i6PIqJnP
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.useMagicDevice
       type: untypedPerm
-    - _id: 3s1cYOpn
+    jC7xalQp:
+      _id: jC7xalQp
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.slt
+      target: skill.climb
       type: untypedPerm
-    - _id: i6PIqJnP
+    mYUPrTxX:
+      _id: mYUPrTxX
       formula: '-10'
-      operator: add
-      priority: 0
-      target: skill.umd
+      target: skill.craft
       type: untypedPerm
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>Your arm has been amputated.</p><ul><li><p>-10 to climb, craft, disable device, sleight of hand, and use magic device checks</p></li><li><p>Cannot wield 2 handed weapons, dual wield, or wield a shield and weapon</p></li><li><p>Requies a concentration check (DC 15 + 2x the level of the spell) to cast spells with somatic components</p></li></ul><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

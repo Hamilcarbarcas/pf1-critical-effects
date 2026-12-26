@@ -2,14 +2,14 @@ _id: nu3uJRantOd6wHBf
 _key: '!items!nu3uJRantOd6wHBf'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786902270826
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,79 +26,43 @@ ownership:
   default: 0
 sort: 1900000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: l4GNRiRn
+    5VtLo8tv:
+      _id: 5VtLo8tv
       formula: '@dFlags.severedFinger.numberSevered'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.craft
       type: untypedPerm
-    - _id: 5VtLo8tv
+    Z1M20sKZ:
+      _id: Z1M20sKZ
       formula: '@dFlags.severedFinger.numberSevered'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.useMagicDevice
       type: untypedPerm
-    - _id: bhguKHkA
+    bhguKHkA:
+      _id: bhguKHkA
       formula: '@dFlags.severedFinger.numberSevered'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.disableDevice
       type: untypedPerm
-    - _id: sDqtCUvL
+    l4GNRiRn:
+      _id: l4GNRiRn
       formula: '@dFlags.severedFinger.numberSevered'
-      operator: add
-      priority: 0
-      target: skill.slt
+      target: skill.climb
       type: untypedPerm
-    - _id: Z1M20sKZ
+    sDqtCUvL:
+      _id: sDqtCUvL
       formula: '@dFlags.severedFinger.numberSevered'
-      operator: add
-      priority: 0
-      target: skill.umd
+      target: skill.sleightOfHand
       type: untypedPerm
-  conditions: []
   contextNotes:
-    - target: attack
+    J6ZSdtY284LM0bkL:
+      target: attack
       text: '[[-@dFlags.severedFinger.numberSevered]] when using hand with severed finger(s).'
   description:
     instructions: <p>If more fingers are severed, update the numberSevered dictionary flag to the number of fingers severed.</p>
     value: <p>One or more fingers on your hand have been amputated.</p><p></p><p>The following effects are cumulative for each severed finger:</p><ul><li><p>-1 climb, craft, disable device, sleight of hand, use magic device</p></li><li><p>-1 to attack when using said hand</p></li></ul><p>If more than 3 fingers are missing from one hand, that hand is considered useless.</p><p>Time spent growing accustomed to disabilities or prosthetics may mitigate some or all of these penalties.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
   flags:
-    boolean: {}
     dictionary:
       numberSevered: '1'
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

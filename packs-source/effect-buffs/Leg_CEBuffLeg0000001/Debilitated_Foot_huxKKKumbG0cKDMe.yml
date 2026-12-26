@@ -2,14 +2,14 @@ _id: huxKKKumbG0cKDMe
 _key: '!items!huxKKKumbG0cKDMe'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786936539605
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936584346
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056012
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -38,94 +38,52 @@ ownership:
   mLW1zeZBsSCEsXlw: 3
 sort: 200000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: Nd68nf7v
-      formula: max(5, floor(@attributes.speed.land.total  / 10) * 5)
+    0l0j0qnk:
+      _id: 0l0j0qnk
+      formula: '-4'
+      target: skill.climb
+      type: untyped
+    3wS0QnHh:
+      _id: 3wS0QnHh
+      formula: '-4'
+      target: skill.swim
+      type: untyped
+    9usrNJCW:
+      _id: 9usrNJCW
+      formula: '-4'
+      target: cmb
+      type: untyped
+    EAOz7yPQ:
+      _id: EAOz7yPQ
+      formula: '-4'
+      target: skill.stealth
+      type: untyped
+    Nd68nf7v:
+      _id: Nd68nf7v
+      formula: max(5, floor(@movement.land.total  / 10) * 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: durOT0BU
+    durOT0BU:
+      _id: durOT0BU
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: skill.acrobatics
       type: untyped
-    - _id: 0l0j0qnk
+    nbyuVHhp:
+      _id: nbyuVHhp
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.ride
       type: untyped
-    - _id: nbyuVHhp
+    wXnfLdug:
+      _id: wXnfLdug
       formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.rid
-      type: untyped
-    - _id: EAOz7yPQ
-      formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.ste
-      type: untyped
-    - _id: 3wS0QnHh
-      formula: '-4'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: 9usrNJCW
-      formula: '-4'
-      operator: add
-      priority: 0
-      target: cmb
-      type: untyped
-    - _id: wXnfLdug
-      formula: '-4'
-      operator: add
-      priority: 0
       target: cmd
       type: untyped
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>You suffer the following penalties until healed:</p><ul><li><p>Half movement</p></li><li><p>Cannot run</p></li><li><p>-4 to Acrobatics, Climb, Stealth, and Swim checks</p></li><li><p>Cannot perform Bull Rush or Overrun combat maneuvers</p></li><li><p>-4 penalty to CMB and CMD</p></li><li><p>-4 to attacks using the injured leg</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

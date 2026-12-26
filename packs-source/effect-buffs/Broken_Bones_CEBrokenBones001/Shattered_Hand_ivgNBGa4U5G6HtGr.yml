@@ -2,19 +2,20 @@ _id: ivgNBGa4U5G6HtGr
 _key: '!items!ivgNBGa4U5G6HtGr'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777845040295
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1779744211312
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -22,7 +23,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   pf1-critical-effects:
     dedicatedHealing:
       dc: 15
@@ -44,68 +44,31 @@ ownership:
 sort: 1700000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 0
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: skills
+    5liT9lAC2dzVjpB8:
+      target: skills
       text: Fractured hand unusable.
-    - target: attack
+    kah64JHyagmnCdCa:
+      target: attack
       text: Fractured hand unusable.
   description:
-    instructions: ''
     value: <p>Your hand is shattered, having multiple breaks of multiple wrist, finger, and/or hand bones. A shattered hand is unusable until healed.</p><p>A shattered hand can be healed by making a DC 15 Heal check to set the bone, followed by 20 points of healing dedicated to the break (dedicated healing does not heal hit point damage) and at least one long rest. A @UUID[Compendium.pf1.spells.Item.fxz69pwpqt9b6uss]{Restoration, Lesser} spell can be used in place of a long rest.</p>
   duration:
-    end: ''
-    start: -15704786016
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

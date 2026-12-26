@@ -2,14 +2,14 @@ _id: GsgzvDFtDtY7uc40
 _key: '!items!GsgzvDFtDtY7uc40'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786863569404
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786937319614
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -42,77 +42,37 @@ ownership:
   mLW1zeZBsSCEsXlw: 3
 sort: 2400000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: opJBBo4D
+    35sZsfeT:
+      _id: 35sZsfeT
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.useMagicDevice
       type: untypedPerm
-    - _id: BYZjnJ76
+    BYZjnJ76:
+      _id: BYZjnJ76
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.crf
+      target: skill.craft
       type: untypedPerm
-    - _id: JFuCGpZc
+    JFuCGpZc:
+      _id: JFuCGpZc
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.dev
+      target: skill.disableDevice
       type: untypedPerm
-    - _id: ZYZ6lNn5
+    ZYZ6lNn5:
+      _id: ZYZ6lNn5
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.slt
+      target: skill.sleightOfHand
       type: untypedPerm
-    - _id: 35sZsfeT
+    opJBBo4D:
+      _id: opJBBo4D
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.umd
+      target: skill.climb
       type: untypedPerm
   conditions:
     - bleed
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>4d6 deep bleed, arm useless until healed</p><ul><li><p>-8 to climb, craft, disable device, sleight of hand, and use magic device checks</p></li><li><p>Cannot wield 2 handed weapons, dual wield, or wield a shield and weapon</p></li><li><p>Requies a concentration check (DC 15 + 2x the level of the spell) to cast spells with somatic components</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

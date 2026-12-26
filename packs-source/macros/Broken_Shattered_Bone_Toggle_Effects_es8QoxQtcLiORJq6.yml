@@ -2,14 +2,15 @@ _id: es8QoxQtcLiORJq6
 _key: '!macros!es8QoxQtcLiORJq6'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777850873969
   duplicateSource: null
   exportSource: null
   lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1777852578603
+  modifiedTime: 1798238346960
   systemId: pf1
   systemVersion: '11.11'
+approver: null
 author: mLW1zeZBsSCEsXlw
 command: |-
   if (state) {

@@ -2,14 +2,14 @@ _id: CEWpnTether00001
 _key: '!items!CEWpnTether00001'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
-  createdTime: null
+  coreVersion: '14.371'
+  createdTime: 1798238345796
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: null
-  modifiedTime: null
-  systemId: null
-  systemVersion: null
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798238346105
+  systemId: pf1
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,47 +26,11 @@ ownership:
   default: 0
 sort: 0
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
   conditions:
     - entangled
-  contextNotes: []
   description:
-    instructions: ''
     value: <p><em>Someone still has hold of the weapon in you.</em></p><p>You are <strong>entangled</strong> while your attacker keeps hold of the embedded weapon, and your movement is limited to the weapon's reach of them. If they let go, or the weapon comes free, this ends â€” though a weapon they have let go of is still in you.</p><p>This is delivered and removed by the critical-effects module alongside <em>Weapon Stuck</em>; it is linked as a child of that buff, so it leaves with it.</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

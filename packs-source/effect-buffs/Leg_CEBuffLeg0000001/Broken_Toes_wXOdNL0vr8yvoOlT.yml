@@ -2,14 +2,14 @@ _id: wXOdNL0vr8yvoOlT
 _key: '!items!wXOdNL0vr8yvoOlT'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936848823
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056013
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -33,58 +33,20 @@ ownership:
   default: 0
 sort: 1800000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: POqaRwQ0
+    POqaRwQ0:
+      _id: POqaRwQ0
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: skill.acrobatics
       type: untyped
-    - _id: fG9geIZ2
+    fG9geIZ2:
+      _id: fG9geIZ2
       formula: '-2'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.climb
       type: untyped
-  conditions: []
-  contextNotes: []
   description:
-    instructions: ''
     value: <p>The following penalties are applied until healed:</p><ul><li><p>-2 to Acrobatics and Climb checks</p></li><li><p>-2 to all attacks using the injured leg</p></li></ul>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

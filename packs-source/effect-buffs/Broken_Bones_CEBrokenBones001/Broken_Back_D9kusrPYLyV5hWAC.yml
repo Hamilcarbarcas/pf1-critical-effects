@@ -2,41 +2,54 @@ _id: D9kusrPYLyV5hWAC
 _key: '!items!D9kusrPYLyV5hWAC'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1777849171310
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1779744240050
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects:
   - _id: xlXggERoC6KGbixG
     _key: '!items.effects!D9kusrPYLyV5hWAC.xlXggERoC6KGbixG'
     _stats:
       compendiumSource: null
-      coreVersion: '13.351'
+      coreVersion: '14.371'
+      createdTime: null
       duplicateSource: null
       exportSource: null
       lastModifiedBy: null
+      modifiedTime: null
       systemId: pf1
       systemVersion: '11.11'
-    changes: []
     description: ''
     disabled: false
     duration:
-      combat: null
-      startTime: -15704786016
+      expired: false
+      expiry: null
+      units: seconds
+      value: null
     flags:
       pf1:
         tracker: true
+    folder: null
     img: icons/skills/wounds/bone-broken-marrow-red.webp
     name: Broken Rib
-    origin: .Item.nmbQOhfRRMnAupTV
+    origin: null
+    showIcon: 2
     sort: 0
+    start:
+      combat: null
+      combatant: null
+      initiative: null
+      round: null
+      time: -15704786016
+      turn: null
     statuses:
       - fatigued
     system:
+      changes: []
       end: turnStart
     tint: '#ffffff'
     transfer: true
@@ -45,6 +58,7 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+    dialogMode: -1
   lilhelper:
     item:
       autoPowerAttack: false
@@ -52,7 +66,6 @@ flags:
       keen: false
       rollOverride: ''
       rollmodeOverride: ''
-      skipDialog: -1
   nevelas-automation-suite:
     itemReactiveEffects:
       onHitByAction: {}
@@ -88,94 +101,52 @@ ownership:
 sort: 800000
 system:
   actions:
-    - _id: KRYUYq05iuulGBDH
-      actionType: other
+    KRYUYq05iuulGBDH:
+      _id: KRYUYq05iuulGBDH
       activation:
-        cost: 1
         type: nonaction
         unchained:
           cost: 1
           type: nonaction
       ammo:
         type: none
-      flags: {}
+      duration: {}
       name: Set Bone
-      powerAttack:
-        critMultiplier: 1
-        damageBonus: 2
       range:
         units: personal
-      uses: {}
+      sort: 0
   active: true
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: 5bFnDSfj
-      formula: '-4'
-      operator: add
-      priority: 0
-      target: ac
-      type: untyped
-    - _id: QtWFlzG7
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: attack
-      type: untyped
-    - _id: tjIcmMp5
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: strSkills
-      type: untyped
-    - _id: IV35BTzQ
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: dexSkills
-      type: untyped
-    - _id: 1guGlSVH
+    1guGlSVH:
+      _id: 1guGlSVH
       formula: '0'
       operator: set
       priority: -10
       target: landSpeed
       type: untyped
-  conditions: []
-  contextNotes: []
+    5bFnDSfj:
+      _id: 5bFnDSfj
+      formula: '-4'
+      target: ac
+      type: untyped
+    IV35BTzQ:
+      _id: IV35BTzQ
+      formula: '-8'
+      target: dexSkills
+      type: untyped
+    QtWFlzG7:
+      _id: QtWFlzG7
+      formula: '-8'
+      target: attack
+      type: untyped
+    tjIcmMp5:
+      _id: tjIcmMp5
+      formula: '-8'
+      target: strSkills
+      type: untyped
   description:
-    instructions: ''
     value: <p>A broken back involves a break in the vertebrae of the spine, and is severely debilitating.</p><p><a data-article-privacy="public" data-article-id="34340b9b-7215-410b-a17a-992036d613f0" data-template-type="article" class="article-link article-explorer-link tooltipstered" data-article="34340b9b-7215-410b-a17a-992036d613f0" href="https://www.worldanvil.com/w/astora-hamilcarbarca/a/movement-article">Movement</a> is set to 0 and the character suffers a -8 penalty to attack rolls and strength and dexterity checks, as well as a -4 penalty to AC.</p><p>If a character with a broken back would be given the broken back condition again, they gain the @UUID[Compendium.pf1-critical-effects.effect-buffs.Item.mxJgNxUw7r8X1hAi]{Shattered Back} condition instead.</p><p>A broken back can be healed by making a DC 15 Heal check to set the bone, followed by 30 points of healing dedicated to the break (dedicated healing does not heal hit point damage) and two full days of bed-rest. a @UUID[Compendium.pf1.spells.Item.anya5qwdjhdfyk8u]{Restoration } spell can be used in place of a full day of bed-rest.</p>
   duration:
-    end: ''
-    start: -15704702526
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

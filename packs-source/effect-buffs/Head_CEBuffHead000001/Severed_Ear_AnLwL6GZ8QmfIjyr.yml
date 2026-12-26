@@ -2,14 +2,14 @@ _id: AnLwL6GZ8QmfIjyr
 _key: '!items!AnLwL6GZ8QmfIjyr'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786912339184
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056010
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,50 +26,16 @@ ownership:
   default: 0
 sort: 0
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
-  changes: []
-  conditions: []
   contextNotes:
-    - target: skill.per
+    FAwGmzY6ZhgPEhaz:
+      target: skill.perception
       text: -4 when involving hearing
-    - target: skill.spl
+    lwIwueSG0TvICeAR:
+      target: skill.spellcraft
       text: -4 to identify spells being cast with verbal components
   description:
-    instructions: ''
     value: <p>-4 on all checks involving hearing</p>
   duration:
-    end: ''
     units: ''
-    value: null
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: perm
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

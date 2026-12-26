@@ -2,14 +2,14 @@ _id: CEjkDc6U4jJUcm1D
 _key: '!items!CEjkDc6U4jJUcm1D'
 _stats:
   compendiumSource: null
-  coreVersion: '13.351'
+  coreVersion: '14.371'
   createdTime: 1786827470369
   duplicateSource: null
   exportSource: null
-  lastModifiedBy: mLW1zeZBsSCEsXlw
-  modifiedTime: 1786936539656
+  lastModifiedBy: 5obJO9B2WCcakQqB
+  modifiedTime: 1798239056011
   systemId: pf1
-  systemVersion: '11.11'
+  systemVersion: '12.1'
 effects: []
 flags:
   astora-mod:
@@ -26,94 +26,54 @@ ownership:
   default: 0
 sort: 600000
 system:
-  actions: []
-  active: false
-  attackNotes: []
-  changeFlags:
-    heavyArmorFullSpeed: false
-    immuneToMorale: false
-    loseDexToAC: false
-    lowLightVision: false
-    mediumArmorFullSpeed: false
-    noHeavyEncumbrance: false
-    noMediumEncumbrance: false
-    seeInDarkness: false
-    seeInvisibility: false
   changes:
-    - _id: rQRJuGMe
+    2POvRm4m:
+      _id: 2POvRm4m
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.acr
+      target: cmd
       type: untyped
-    - _id: mFm7vduo
+    H2CsGUoG:
+      _id: H2CsGUoG
       formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.clm
+      target: skill.ride
       type: untyped
-    - _id: H2CsGUoG
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.rid
-      type: untyped
-    - _id: UKDUzNz5
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.ste
-      type: untyped
-    - _id: gPPYOJet
-      formula: '-8'
-      operator: add
-      priority: 0
-      target: skill.swm
-      type: untyped
-    - _id: Idvxwbxt
-      formula: min(@attributes.speed.land.total, 5)
+    Idvxwbxt:
+      _id: Idvxwbxt
+      formula: min(@movement.land.total, 5)
       operator: set
       priority: -1
       target: landSpeed
       type: untyped
-    - _id: k9sxmUh7
+    UKDUzNz5:
+      _id: UKDUzNz5
       formula: '-8'
-      operator: add
-      priority: 0
+      target: skill.stealth
+      type: untyped
+    gPPYOJet:
+      _id: gPPYOJet
+      formula: '-8'
+      target: skill.swim
+      type: untyped
+    k9sxmUh7:
+      _id: k9sxmUh7
+      formula: '-8'
       target: cmb
       type: untyped
-    - _id: 2POvRm4m
+    mFm7vduo:
+      _id: mFm7vduo
       formula: '-8'
-      operator: add
-      priority: 0
-      target: cmd
+      target: skill.climb
       type: untyped
-  conditions: []
-  contextNotes: []
+    rQRJuGMe:
+      _id: rQRJuGMe
+      formula: '-8'
+      target: skill.acrobatics
+      type: untyped
   description:
-    instructions: ''
     value: <p>Your leg is useless for 1d4 rounds:</p><ul><li><p>Speed reduced to 5 feet</p></li><li><p>Cannot take a 5 foot step</p></li><li><p>Cannot run or charge</p></li><li><p>-8 to Acrobatics, Climb, Ride, Stealth, and Swim checks</p></li><li><p>Cannot perform the Bull Rush or Overrun Combat Maneuvers</p></li><li><p>Cannot make attacks with the injured leg</p></li><li><p>-8 Penalty to CMB and CMD</p></li></ul>
   duration:
     end: initiative
     units: round
     value: 1d4
-  effectNotes: []
-  flags:
-    boolean: {}
-    dictionary: {}
-  hideFromToken: false
-  level: 0
-  links:
-    children: []
-  scriptCalls: []
-  showInQuickbar: false
   subType: temp
-  tag: ''
-  tags: []
-  uses:
-    autoDeductChargesCost: ''
-    maxFormula: ''
-    per: ''
-    rechargeFormula: ''
-    value: null
 type: buff

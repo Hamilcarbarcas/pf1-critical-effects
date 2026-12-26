@@ -24,6 +24,7 @@
 
 import { MODULE_ID } from "../const.mjs";
 import { requestHealCheck } from "./dedicated-healing.mjs";
+import { endBuff, offerEnd, registerEndBuffButton } from "./end-buff.mjs";
 import { gmRequest } from "./socket.mjs";
 import { saveTagRollOptions } from "../common/sheet/save-against.mjs";
 import { onUseFinished } from "../common/action/use-finished.mjs";
@@ -90,10 +91,6 @@ async function resolveDC(item, formula) {
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
-/** Switch the buff off, recording how. autoDelete then deletes it with the stamp still on it. */
-const endBuff = (item, endedBy = null) =>
-  item.update({ "system.active": false, ...(endedBy ? { [`flags.${MODULE_ID}.endedBy`]: endedBy } : {}) });
-
 /**
  * Put the replacement buff on the actor, active, then switch this one off. Created first so a
  * missing replacement never costs the original.
@@ -148,7 +145,14 @@ async function runSave(actor, item, cfg) {
 
 async function applyOutcome(actor, item, cfg, passed, endedBy) {
   const outcome = passed ? cfg.onSuccess : cfg.onFailure;
-  if (outcome === "end") await endBuff(item, endedBy);
+  if (outcome === "end") {
+    const key = passed ? "CRITICAL_EFFECTS.OnUse.EndOnSuccess" : "CRITICAL_EFFECTS.OnUse.EndOnFailure";
+    await offerEnd(actor, [item], {
+      content: `<p>${game.i18n.format(key, { item: esc(item.name), actor: esc(actor.name) })}</p>`,
+      label: game.i18n.format("CRITICAL_EFFECTS.OnUse.EndButton", { item: item.name }),
+      endedBy,
+    });
+  }
   else if (outcome === "replace") await replaceBuff(actor, item, cfg.replaceWith, endedBy);
 }
 
@@ -207,6 +211,7 @@ function onPreUpdateItem(item, changed) {
 }
 
 export function registerOnUse() {
+  registerEndBuffButton();
   onUseFinished(`${MODULE_ID}.on-use`, onUse);
   Hooks.on("preUpdateItem", onPreUpdateItem);
 }
