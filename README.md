@@ -642,8 +642,8 @@ is set to **Heal Check**, like the bone buffs' *Set Bone*.
 #### Clears on any healing
 
 The other mode, and the shallow end of the same idea: **Clears on Any Healing** gives a buff no
-threshold at all. It absorbs nothing, and simply switches itself off the moment its bearer's hit
-points go up. A scald, a bout of dizziness, a wound that just needs closing — things that shouldn't
+threshold at all. It absorbs nothing. When its bearer's hit points go up, a card offers to
+**Close** it, for the bearer's owner or the GM. A scald, a bout of dizziness, a wound that just needs closing — things that shouldn't
 soak up a cure spell, but shouldn't survive one either.
 
 The two modes are exclusive. Ticking the box hides *Healing Required*, and the buff stops being a
@@ -718,12 +718,13 @@ A saving throw or skill check has:
   was delivered at (astora-mod's buff delivery stamps it); with neither, no save is rolled.
 - **Save Against** (a saving throw, with PF1 Roll Requests and a module that provides save
   categories, such as astora-mod): what the save is against, so bonuses against it apply.
-- **On Success** / **On Failure**: *Nothing*, *End this buff*, or *Replace with buff*. Replacing
+- **On Success** / **On Failure**: *Nothing*, *Offer to end this buff*, or *Replace with buff*.
+  Ending posts a card with an **End** button for the bearer's owner or the GM. Replacing
   asks first, then puts the buff dropped into **Replace With** on the bearer (switching on a copy
   it already has), and switches this one off.
 
 Actors nobody plays roll the save without its dialog. *Weapon Stuck*'s **Remove with Heal** is a DC 20
-Heal skill check that ends the buff on a success. The bone buffs use the other two: *Set Bone* is a Heal
+Heal skill check that offers to end the buff on a success. The bone buffs use the other two: *Set Bone* is a Heal
 Check, and *Use Arm*, *Use Foot*, *Use Hand* and *Use Leg* are a Fortitude save that replaces the
 Broken buff with its Shattered one on a failure.
 

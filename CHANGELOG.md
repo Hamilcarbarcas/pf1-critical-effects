@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Changed: nothing ends without a click
+- **On Use saves and checks offer to end the buff** with a button on a card, instead of ending it as soon as the roll lands. Untested in Foundry.
+- **Clears on Any Healing offers to close the wound** the same way. Untested in Foundry.
+
 ### Added
 - **Save Against on On Use saves.** A buff action's On Use saving throw can say what it is against
   (poison, disease, ...), so bonuses against it apply. Needs PF1 Roll Requests and a module that

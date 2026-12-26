@@ -37,6 +37,7 @@
  */
 
 import { MODULE_ID } from "../const.mjs";
+import { offerEnd } from "./end-buff.mjs";
 import { gmRequest } from "./socket.mjs";
 import { SUPPRESSED_KEY as HEALING_SUPPRESSED, EXEMPT_KEY as HEALING_EXEMPT } from "./healing-block.mjs";
 
@@ -351,7 +352,7 @@ function _clearOnHealWounds(actor) {
 }
 
 /**
- * Switch off every clear-on-heal wound that isn't being held open, and say so.
+ * Offer to switch off every clear-on-heal wound that isn't being held open.
  *
  * Called only once hit points have genuinely moved — see the call sites in `onApplyDamage` and
  * `_applyHp`, which between them cover healing that passes straight through and healing that
@@ -364,19 +365,10 @@ async function _clearOnHeal(actor) {
   const clearable = _clearOnHealWounds(actor).filter((w) => !w.blocker);
   if (!clearable.length) return;
 
-  const cleared = [];
-  for (const { item } of clearable) {
-    try {
-      await item.update({ "system.active": false });
-      cleared.push(item.name);
-    } catch (err) {
-      console.error(`${MODULE_ID} | dedicated healing: could not clear "${item.name}" on heal`, err);
-    }
-  }
-  if (!cleared.length) return;
-
-  await ChatMessage.create({
-    content: `<p>Healing closes <strong>${cleared.join("</strong>, <strong>")}</strong> on <strong>${actor.name}</strong>.</p>`,
+  const names = clearable.map(({ item }) => foundry.utils.escapeHTML(item.name));
+  await offerEnd(actor, clearable.map(({ item }) => item), {
+    content: `<p>Healing can close <strong>${names.join("</strong>, <strong>")}</strong> on <strong>${foundry.utils.escapeHTML(actor.name)}</strong>.</p>`,
+    label: "Close",
     speaker: { alias: "Dedicated Healing" },
   });
 }
