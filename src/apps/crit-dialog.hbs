@@ -10,6 +10,13 @@
     <span class="ce-crit-parties">
       {{#if display.attackerName}}{{display.attackerName}} <i class="fa-solid fa-arrow-right"></i> {{/if}}{{display.targetName}}
     </span>
+    {{!-- First stage only: once something is rolled, it was rolled against this target. --}}
+    {{#if (eq state.stage "trigger")}}
+      <button type="button" class="ce-btn ce-secondary ce-retarget" data-action="retarget"
+              data-tooltip="Make the token selected on the canvas the target">
+        <i class="fa-solid fa-bullseye"></i> Use Selected Token
+      </button>
+    {{/if}}
   </header>
 
   {{!-- The target is designated immune to critical hits (pf1-defense-manager's Granted Defenses).

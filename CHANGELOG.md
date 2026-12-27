@@ -41,6 +41,8 @@ actions' On Use sections switch to PF1's new skill names; the README has the cal
   Attacks made before the update still roll without them.
 
 ### Added
+- **Change a critical's target.** Select a token and click **Use Selected Token** in the first window
+  of the critical effect dialog. Untested in Foundry.
 - **`pf1CriticalEffects.keepCritInputs`,** a hook for modules whose damage bonuses exist only during
   the attack. See the README.
 - **Save Against on On Use saves.** A buff action's On Use saving throw can say what it is against
