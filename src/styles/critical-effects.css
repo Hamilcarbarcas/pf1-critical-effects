@@ -553,6 +553,12 @@
   color: var(--ce-dim);
 }
 
+.ce-window .ce-crit-header > .ce-retarget {
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 11px;
+}
+
 .ce-window .ce-crit-parties > i {
   margin: 0 0.25em;
   color: var(--ce-accent);

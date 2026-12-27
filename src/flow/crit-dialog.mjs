@@ -34,6 +34,7 @@
 import { MODULE_ID } from "../const.mjs";
 import * as catalog from "../catalog/catalog.mjs";
 import { damageTypeOptions, isLocalized, slotFor } from "../catalog/schema.mjs";
+import { buildContext } from "../resolve/context.mjs";
 import * as power from "../resolve/power.mjs";
 import * as location from "../resolve/location.mjs";
 import { stagesFor, nextStage } from "./stages.mjs";
@@ -63,6 +64,7 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Critical Effect", icon: "fa-solid fa-burst", resizable: true },
     position: { width: 440, height: "auto" },
     actions: {
+      retarget: CritResolution.#act("onRetarget"),
       choose: CritResolution.#act("onChoose"),
       requestLocation: CritResolution.#act("onRequestLocation"),
       chooseLocation: CritResolution.#act("onChooseLocation"),
@@ -102,6 +104,8 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor({ context, sourceMessageId = null, attackIndex = 0, choice = null } = {}, options = {}) {
     super(options);
 
+    const target = targetState(context?.target);
+
     /* The resolution's own state. NOT `this.state` — ApplicationV2 owns that name, along with
      * `classList`, `element`, `form`, `hasFrame`, `id`, `minimized`, `rendered`, `title` and
      * `window`. All ten are getter-only, so assigning to any of them throws. (`title` is the one
@@ -136,7 +140,7 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
        * are things the automation infers and can infer wrongly — and none has any recourse once
        * the resolution is under way. A missing damage type in particular would otherwise
        * dead-end the Power stage, since the effect tables are keyed by it. */
-      anatomy: context?.target?.anatomy ?? "humanoid",
+      anatomy: target.anatomy,
       damageType: context?.damageType ?? null,
 
       /* The creature's limb layout, which the beast and aberrant location tables are generated
@@ -146,8 +150,8 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
        * Appendages are held as a fixed-length list of slots rather than the compact array the flag
        * stores, so unchecking the second of three doesn't shuffle the third one's name up into it,
        * and a name typed into an unchecked row survives being checked. */
-      beastLimbs: [...(context?.target?.limbConfig?.beastLimbs ?? [])],
-      appendageSlots: appendageSlotsFrom(context?.target?.limbConfig?.appendages),
+      beastLimbs: target.beastLimbs,
+      appendageSlots: target.appendageSlots,
 
       grade: null,
       location: null,
@@ -164,20 +168,11 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
          * the console with no source — so the header and title omit the whole "X →" clause rather
          * than naming a placeholder. The standalone resolver normally does name one. */
         attackerName: partyDisplayName(context?.attacker),
-        targetName: partyDisplayName(context?.target, "—"),
         critMult: context?.attacker?.critMult ?? 2,
         critRange: context?.attacker?.critRange ?? 20,
         weaponClass: context?.attacker?.weaponClass ?? null,
         attackerSize: context?.attacker?.size ?? null,
-        targetSize: context?.target?.size ?? null,
-        critImmunity: context?.target?.critImmunity ?? 0,
-        /* The designation, distinct from the numeric dial above and with no effect on the grade:
-         * it draws a banner and nothing else. The GM opened this window knowing, or is finding
-         * out now; either way the resolution proceeds normally from here. */
-        critImmune: context?.target?.critImmune === true,
-        critImmuneSources: [...(context?.target?.critImmuneSources ?? [])],
-        targetActorId: context?.target?.actor?.id ?? null,
-        targetTokenId: context?.target?.token?.id ?? null,
+        ...target.display,
         attackerTokenId: context?.attacker?.token?.id ?? null,
         attackerActorId: context?.attacker?.actor?.id ?? null,
         /* PF1's action type, carried for §8.1 alone: `mwak`/`mcman` mean the weapon was in the
@@ -513,6 +508,28 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   // --- stage actions --------------------------------------------------------
+
+  /**
+   * Trigger: resolve against the token selected on the canvas instead.
+   *
+   * Everything read off the target is read again from the new one. Offered at this stage only,
+   * where nothing has been rolled against the old target yet.
+   */
+  async onRetarget() {
+    const controlled = canvas.tokens?.controlled ?? [];
+    const token = controlled.length === 1 ? controlled[0].document : null;
+    if (!token?.actor) {
+      ui.notifications.warn(`${MODULE_ID}: select one token on the canvas to make it the target.`);
+      return;
+    }
+
+    const { display, ...target } = targetState(buildContext({ target: token }).target);
+    Object.assign(this.crit, target, { display: { ...this.crit.display, ...display } });
+    this.crit.grade = this.#computeGrade();
+
+    // The window title names the target too, and a plain re-render leaves it alone.
+    await this.render({ window: { title: this.title } });
+  }
 
   /* Trigger: effect / damage / both.
    *
@@ -895,6 +912,27 @@ export class CritResolution extends HandlebarsApplicationMixin(ApplicationV2) {
 }
 
 // --- helpers ----------------------------------------------------------------
+
+/** The part of the resolution's state that is read off the target: `context.target`, or nothing. */
+function targetState(target) {
+  return {
+    anatomy: target?.anatomy ?? "humanoid",
+    beastLimbs: [...(target?.limbConfig?.beastLimbs ?? [])],
+    appendageSlots: appendageSlotsFrom(target?.limbConfig?.appendages),
+    display: {
+      targetName: partyDisplayName(target, "—"),
+      targetSize: target?.size ?? null,
+      critImmunity: target?.critImmunity ?? 0,
+      /* The designation, distinct from the numeric dial above and with no effect on the grade:
+       * it draws a banner and nothing else. The GM opened this window knowing, or is finding
+       * out now; either way the resolution proceeds normally from here. */
+      critImmune: target?.critImmune === true,
+      critImmuneSources: [...(target?.critImmuneSources ?? [])],
+      targetActorId: target?.actor?.id ?? null,
+      targetTokenId: target?.token?.id ?? null,
+    },
+  };
+}
 
 /**
  * The compact appendage list a creature's flag stores, as the fixed-length slots the dialog edits.

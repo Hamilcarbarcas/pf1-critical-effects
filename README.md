@@ -172,6 +172,10 @@ confirmation has been rolled. It opens a resolution dialog built from the live a
 size, anatomy, damage type and multiplier all read for you — and from there it works exactly like
 the manual resolver.
 
+To resolve it against someone else, select their token and click **Use Selected Token** in the
+dialog's first window. Size, creature type, limbs and critical immunity are read again from the new
+target, and the effect's save and buttons go to it.
+
 The button appears on a **threat**, not a confirmed hit. The confirmation is rolled and shown but
 never interpreted: deciding whether it landed means reading a target's AC, which is unavailable or
 ambiguous often enough that a wrong automatic answer costs more than a button you ignore. A natural

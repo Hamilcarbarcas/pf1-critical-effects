@@ -14,6 +14,8 @@
 - **Clears on Any Healing offers to close the wound** the same way. Untested in Foundry.
 
 ### Added
+- **Change a critical's target.** Select a token and click **Use Selected Token** in the first window
+  of the critical effect dialog. Untested in Foundry.
 - **Save Against on On Use saves.** A buff action's On Use saving throw can say what it is against
   (poison, disease, ...), so bonuses against it apply. Needs PF1 Roll Requests and a module that
   provides the categories (astora-mod).
