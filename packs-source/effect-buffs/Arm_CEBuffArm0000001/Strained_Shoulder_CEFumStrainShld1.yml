@@ -1,0 +1,65 @@
+_id: CEFumStrainShld1
+_key: '!items!CEFumStrainShld1'
+_stats:
+  compendiumSource: null
+  coreVersion: '14.371'
+  createdTime: 1798502400000
+  duplicateSource: null
+  exportSource: null
+  lastModifiedBy: null
+  modifiedTime: 1798502400000
+  systemId: pf1
+  systemVersion: '12.1'
+effects: []
+flags:
+  astora-mod:
+    buffToggle:
+      autoDelete: true
+  pf1-critical-effects:
+    dedicatedHealing:
+      blockedBy: ''
+      dc: 0
+      received: 0
+      required: 10
+      treated: false
+    onUse:
+      ceStrShldHeal001:
+        dc: '15'
+        effect: check
+        onFailure: ''
+        onSuccess: end
+        replaceWith: null
+        save: fort
+        skill: heal
+folder: CEBuffArm0000001
+img: icons/skills/wounds/injury-pain-body-orange.webp
+name: Strained Shoulder
+ownership:
+  default: 0
+sort: 0
+system:
+  actions:
+    ceStrShldHeal001:
+      _id: ceStrShldHeal001
+      activation:
+        type: minute
+        unchained:
+          cost: 1
+          type: minute
+      ammo:
+        type: none
+      duration: {}
+      name: Treat with Heal
+      sort: 0
+  changes:
+    ceStrShl:
+      _id: ceStrShl
+      formula: '-2'
+      target: attack
+      type: untyped
+  description:
+    value: <p>-2 penalty on all attack rolls until healed (10 points of dedicated healing) or until a successful DC 15 Heal check treats it.</p>
+  duration:
+    units: ''
+  subType: temp
+type: buff

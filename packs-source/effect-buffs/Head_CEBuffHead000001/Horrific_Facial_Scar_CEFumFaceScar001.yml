@@ -1,0 +1,49 @@
+_id: CEFumFaceScar001
+_key: '!items!CEFumFaceScar001'
+_stats:
+  compendiumSource: null
+  coreVersion: '14.371'
+  createdTime: 1798502400000
+  duplicateSource: null
+  exportSource: null
+  lastModifiedBy: null
+  modifiedTime: 1798502400000
+  systemId: pf1
+  systemVersion: '12.1'
+effects: []
+flags:
+  astora-mod:
+    buffToggle:
+      autoDelete: true
+folder: CEBuffHead000001
+img: icons/skills/wounds/injury-triple-slash-bleed.webp
+name: Horrific Facial Scar
+ownership:
+  default: 0
+sort: 0
+system:
+  description:
+    value: <p>Disadvantage on Bluff, Diplomacy, Disguise, and Perform checks. Advantage on Intimidate checks. Lasts 1 month.</p>
+  duration:
+    end: initiative
+    units: hour
+    value: 24*28
+  flags:
+    boolean:
+      - fortune-skill_intimidate
+      - misfortune-skill_bluff
+      - misfortune-skill_diplomacy
+      - misfortune-skill_disguise
+      - misfortune-skill_perform
+      - misfortune-skill_perform.act
+      - misfortune-skill_perform.comedy
+      - misfortune-skill_perform.dance
+      - misfortune-skill_perform.keyboardInstruments
+      - misfortune-skill_perform.oratory
+      - misfortune-skill_perform.percussionInstruments
+      - misfortune-skill_perform.sing
+      - misfortune-skill_perform.stringInstruments
+      - misfortune-skill_perform.weaponDrill
+      - misfortune-skill_perform.windInstruments
+  subType: temp
+type: buff

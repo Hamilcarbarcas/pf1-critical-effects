@@ -344,10 +344,10 @@ export const CONDITION_IDS = [
 /**
  * Registry entries that are movement modes rather than conditions, listed so `lint()` can tell
  * "PF1 added a condition we don't know about" from "PF1 has always had these and we don't want
- * them". Without this the reverse check would report four permanent false positives, which is the
+ * them". Without this the reverse check would report permanent false positives, which is the
  * fastest way to teach someone to ignore a report.
  */
-export const MOVEMENT_CONDITIONS = ["burrow", "fly", "hover", "swim"];
+export const MOVEMENT_CONDITIONS = ["burrow", "climb", "fly", "hover", "swim"];
 
 /**
  * Conditions a **companion module** registers, which PF1 itself does not have.

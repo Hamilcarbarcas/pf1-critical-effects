@@ -196,7 +196,7 @@ export const plainShared = (action, enhancement = action?.enhancementBonus ?? 0,
 /**
  * The critical multiplier of one attack on a card: the one PF1 rolled it with, else the
  * action's own. Not `system.config.critMult`, which holds the last attack's.
- * At least 2: PF1 writes 1 for a broken weapon and rolls its critical as x2.
+ * At least 2: cards from before PF1 v12.2 hold 1 for a broken weapon, whose critical is x2.
  *
  * @param {ChatMessage|null} message
  * @param {number} index
@@ -205,8 +205,7 @@ export const plainShared = (action, enhancement = action?.enhancementBonus ?? 0,
  */
 export function critMultOf(message, index, action) {
   const kept = message?.getFlag(MODULE_ID, CRIT_INPUTS_FLAG)?.[index]?.critMult;
-  const own = action?.item?.system?.isBroken ? 2 : action?.ability?.critMult;
-  return Math.max(2, kept ?? own ?? 2);
+  return Math.max(2, kept ?? action?.critMult ?? 2);
 }
 
 // --- re-injection -----------------------------------------------------------

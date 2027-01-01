@@ -417,10 +417,10 @@ export async function lint() {
    * system update that ADDS one, which is otherwise invisible until an author tries to use it and
    * the validator rejects a perfectly good id.
    *
-   * Companion conditions are excluded because they are in the registry precisely BECAUSE another
-   * module put them there — `burning` is not a system condition and reporting it as one every
-   * load would train a reader to skip this section. */
+   * Conditions registered by modules are skipped: the list mirrors the system's own, and
+   * reporting every other module's would train a reader to skip this section. */
   for (const condition of pf1.registry.conditions) {
+    if (condition.namespace !== "pf1") continue;
     if (!ALL_CONDITION_IDS.includes(condition.id) && !MOVEMENT_CONDITIONS.includes(condition.id)) {
       report.conditions.unknownToPf1.push({ id: "(schema.mjs)", condition: `${condition.id} — in PF1, missing from CONDITION_IDS` });
     }

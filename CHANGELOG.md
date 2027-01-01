@@ -9,7 +9,7 @@
 
 ## [Unreleased]
 
-**Needs Foundry v14 and PF1 v12.** The first time a GM opens the world, skill checks in buff
+**Needs Foundry v14 and PF1 v12.2.** The first time a GM opens the world, skill checks in buff
 actions' On Use sections switch to PF1's new skill names; the README has the call for compendiums.
 
 ### Changed: nothing ends without a click
@@ -31,6 +31,12 @@ actions' On Use sections switch to PF1's new skill names; the README has the cal
 - With pf1-sequential-attacks, a spell cast as several cards is still checked for wild magic once.
 
 ### Fixed
+- **The four fumble results that deliver a buff have their buffs:** *Strained Shoulder*, *Bruising
+  Attack*, *Telegraphed Moves* and *Horrific Facial Scar*. Before, the GM got an error naming the
+  missing one.
+- **Sapped drains Constitution** instead of dealing its damage to hit points (needs astora-mod).
+- **The Healing Allocation dialog has its layout back:** the incoming total stands out, the table lines up, and wounds that can't take healing are dimmed.
+- **`game.criticalEffects.lint()` no longer lists other modules' conditions,** or PF1 v12's new Climb, as unknown.
 - **Five broken-bone buffs now heal as their text says.** Shattered Leg (DC 15, 30 healing) and
   Shattered Neck (DC 25, 80 healing) were set up with the numbers of the broken versions. The text of
   Shattered Foot (20 healing), Broken Ankle (DC 10, 10 healing), and Broken Knee (DC 10, 15 healing)

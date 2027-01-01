@@ -31,7 +31,7 @@ const calls = [];
 const action = {
   id: "act",
   enhancementBonus: 1,
-  ability: { critMult: 3 },
+  critMult: 3,
   item: { system: {} },
   getRollData: () => ({ cl: 5, size: 4, attributes: { hp: 1 }, item: { size: 4, big: true }, powerAttackBonus: 0 }),
   rollDamage: async (options) => {

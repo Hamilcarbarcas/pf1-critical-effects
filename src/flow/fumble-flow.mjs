@@ -82,7 +82,7 @@ export function inferAttackType(item, action) {
   if (isSpellItem(item, action)) return SPELL_CHOICE;
   if (item?.type === "attack" && item.system?.subType === "natural") return "natural";
 
-  const groups = item?.system?.weaponGroups;
+  const groups = item?.system?.weaponGroups?.total;
   const actionType = action?.actionType;
   if (actionType === "twak" || actionType === "rsak") return "thrown";
   if (actionType === "rwak") return groups?.has("crossbows") ? "crossbows" : "bows";

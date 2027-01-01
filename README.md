@@ -15,7 +15,7 @@ you always get a named result with its description on the card.
 | | Module | Without it |
 |---|---|---|
 | **Foundry** | v14 | – |
-| **System** | `pf1` (v12.0+) | – |
+| **System** | `pf1` (v12.2+) | – |
 | **Required** | `lib-wrapper` | The module does not function. |
 | **Required** | `pf1-roll-requests` | Resolutions cannot post their dice. Its *embedded requests* API is what puts a save on a result card; an older copy still works, and the save shows as a printed DC to be rolled by hand. |
 | **Recommended** | `pf1-bleed-effects` | Everything runs; the bleed an effect describes ("2d6 bleed") stays prose and has to be tracked and rolled by hand. |
@@ -96,12 +96,18 @@ result has to be kept. The offer disappears once anything on the result has been
 
 #### Buffs the fumble tables deliver
 
-Four results deliver a buff by name from the *Critical Effect Buffs* compendium, and those buffs
-have to exist there: **Strained Shoulder**, **Bruising Attack**, **Telegraphed Moves** and
-**Horrific Facial Scar**. Until they do, the GM gets an error naming the missing buff when such a
-result lands. With
-[ckl-roll-bonuses](https://github.com/dmrickey/fvtt-ckl-roll-bonuses), Telegraphed Moves (delivered
-to the *defender*) gets its token target set to the fumbler, and Bruising Attack gets its item
+Four results deliver a buff from the *Critical Effect Buffs* compendium:
+
+| Buff | Goes to | Effect |
+| --- | --- | --- |
+| **Strained Shoulder** | the fumbler | -2 on attacks until 10 points of dedicated healing, or a DC 15 Heal check from its **Treat with Heal** action |
+| **Bruising Attack** | the fumbler | -2 with the natural attack that fumbled, for 1 minute |
+| **Telegraphed Moves** | the *defender* | +2 on attacks against the fumbler until combat ends (with pf1-automatic-triggers; otherwise switch it off by hand) |
+| **Horrific Facial Scar** | the fumbler | disadvantage on Bluff, Diplomacy, Disguise, and Perform checks, advantage on Intimidate, for 1 month |
+
+All but Strained Shoulder need
+[ckl-roll-bonuses](https://github.com/dmrickey/fvtt-ckl-roll-bonuses) for their effect. With
+it, Telegraphed Moves gets its token target set to the fumbler, and Bruising Attack gets its item
 target set to the natural attack that fumbled; without it, you're told to set them by hand.
 
 #### Drawing a fumble by hand

@@ -1,0 +1,39 @@
+_id: CEFumTelegraph01
+_key: '!items!CEFumTelegraph01'
+_stats:
+  compendiumSource: null
+  coreVersion: '14.371'
+  createdTime: 1798502400000
+  duplicateSource: null
+  exportSource: null
+  lastModifiedBy: null
+  modifiedTime: 1798502400000
+  systemId: pf1
+  systemVersion: '12.1'
+effects: []
+flags:
+  astora-mod:
+    buffToggle:
+      autoDelete: true
+  ckl-roll-bonuses:
+    bonus_attack: '2'
+    bonus_attack-type: untyped
+    target_token: []
+folder: null
+img: icons/magic/perception/third-eye-blue-red.webp
+name: Telegraphed Moves
+ownership:
+  default: 0
+sort: 0
+system:
+  description:
+    value: <p>+2 bonus on attack rolls against the creature that fumbled, until the end of combat.</p>
+  duration:
+    units: ''
+  flags:
+    boolean:
+      - bonus_attack
+      - onCombatEnd_off
+      - target_token
+  subType: temp
+type: buff

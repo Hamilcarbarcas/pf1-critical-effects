@@ -19,7 +19,7 @@
         "id": "pf1",
         "type": "system",
         "compatibility": {
-          "minimum": "12.0"
+          "minimum": "12.2"
         }
       }
     ],

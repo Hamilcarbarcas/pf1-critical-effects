@@ -1,0 +1,40 @@
+_id: CEFumBruiseAtk01
+_key: '!items!CEFumBruiseAtk01'
+_stats:
+  compendiumSource: null
+  coreVersion: '14.371'
+  createdTime: 1798502400000
+  duplicateSource: null
+  exportSource: null
+  lastModifiedBy: null
+  modifiedTime: 1798502400000
+  systemId: pf1
+  systemVersion: '12.1'
+effects: []
+flags:
+  astora-mod:
+    buffToggle:
+      autoDelete: true
+  ckl-roll-bonuses:
+    bonus_attack: '-2'
+    bonus_attack-type: untyped
+    target_item: []
+folder: null
+img: icons/skills/wounds/injury-body-pain-gray.webp
+name: Bruising Attack
+ownership:
+  default: 0
+sort: 0
+system:
+  description:
+    value: <p>-2 penalty on attack rolls with the natural attack that fumbled, for 1 minute.</p>
+  duration:
+    end: turnStart
+    units: minute
+    value: '1'
+  flags:
+    boolean:
+      - bonus_attack
+      - target_item
+  subType: temp
+type: buff
