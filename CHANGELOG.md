@@ -12,6 +12,9 @@
 **Needs Foundry v14 and PF1 v12.2.** The first time a GM opens the world, skill checks in buff
 actions' On Use sections switch to PF1's new skill names; the README has the call for compendiums.
 
+### Changed
+- **Telegraphed Moves ends with combat through astora-mod,** no longer through pf1-automatic-triggers. Copies already on actors keep the old setting. Untested in Foundry.
+
 ### Changed: nothing ends without a click
 - **On Use saves and checks offer to end the buff** with a button on a card, instead of ending it as soon as the roll lands. Untested in Foundry.
 - **Clears on Any Healing offers to close the wound** the same way. Untested in Foundry.

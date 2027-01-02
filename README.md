@@ -102,7 +102,7 @@ Four results deliver a buff from the *Critical Effect Buffs* compendium:
 | --- | --- | --- |
 | **Strained Shoulder** | the fumbler | -2 on attacks until 10 points of dedicated healing, or a DC 15 Heal check from its **Treat with Heal** action |
 | **Bruising Attack** | the fumbler | -2 with the natural attack that fumbled, for 1 minute |
-| **Telegraphed Moves** | the *defender* | +2 on attacks against the fumbler until combat ends (with pf1-automatic-triggers; otherwise switch it off by hand) |
+| **Telegraphed Moves** | the *defender* | +2 on attacks against the fumbler until combat ends (with astora-mod; otherwise switch it off by hand) |
 | **Horrific Facial Scar** | the fumbler | disadvantage on Bluff, Diplomacy, Disguise, and Perform checks, advantage on Intimidate, for 1 month |
 
 All but Strained Shoulder need

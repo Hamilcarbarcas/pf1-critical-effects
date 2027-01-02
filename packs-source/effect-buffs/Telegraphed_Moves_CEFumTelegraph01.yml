@@ -15,6 +15,9 @@ flags:
   astora-mod:
     buffToggle:
       autoDelete: true
+      triggers:
+        - action: 'off'
+          trigger: onCombatEnd
   ckl-roll-bonuses:
     bonus_attack: '2'
     bonus_attack-type: untyped
@@ -33,7 +36,6 @@ system:
   flags:
     boolean:
       - bonus_attack
-      - onCombatEnd_off
       - target_token
   subType: temp
 type: buff
